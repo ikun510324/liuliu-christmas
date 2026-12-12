@@ -7,7 +7,8 @@
   button.classList.remove("is-on");
   button.setAttribute("aria-pressed", "false");
   button.setAttribute("aria-label", "播放 We Wish You a Merry Christmas 纯音乐");
-  button.querySelector(".sound-label").textContent = "圣诞音乐";
+  button.title = "音乐会在页面首次点击、轻触或按键后自动播放";
+  button.querySelector(".sound-label").textContent = "轻触播放";
   currentButton.replaceWith(button);
 
   // Public-domain recording from Wikimedia Commons, performed by Kevin MacLeod.
@@ -52,12 +53,8 @@
     fadeFrame = requestAnimationFrame(step);
   }
 
-  button.addEventListener("click", async () => {
-    if (button.classList.contains("is-on")) {
-      setButtonState(false);
-      fadeVolume(0, 320, () => audio.pause());
-      return;
-    }
+  async function startPlayback({ automatic = false } = {}) {
+    if (button.classList.contains("is-on")) return;
 
     const token = ++requestId;
     try {
@@ -65,11 +62,28 @@
       await audio.play();
       if (token !== requestId) return;
       setButtonState(true);
-      fadeVolume(.58, 900);
+      fadeVolume(.58, automatic ? 1500 : 900);
+      document.removeEventListener("pointerdown", firstInteraction, true);
+      document.removeEventListener("keydown", firstInteraction, true);
     } catch {
       setButtonState(false);
-      button.querySelector(".sound-label").textContent = "点击重试";
+      button.querySelector(".sound-label").textContent = automatic ? "轻触播放" : "点击重试";
     }
+  }
+
+  function firstInteraction(event) {
+    if (event.target.closest(".sound-toggle")) return;
+    startPlayback();
+  }
+
+  button.addEventListener("click", () => {
+    if (button.classList.contains("is-on")) {
+      setButtonState(false);
+      fadeVolume(0, 320, () => audio.pause());
+      return;
+    }
+
+    startPlayback();
   });
 
   audio.addEventListener("pause", () => {
@@ -80,4 +94,11 @@
     setButtonState(false);
     button.querySelector(".sound-label").textContent = "音乐加载失败";
   });
+
+  document.addEventListener("pointerdown", firstInteraction, { capture: true, passive: true });
+  document.addEventListener("keydown", firstInteraction, { capture: true });
+
+  // Some browsers allow sound immediately when the user has granted autoplay.
+  // Others reject this first attempt; the first interaction listeners above then start it.
+  window.addEventListener("load", () => startPlayback({ automatic: true }), { once: true });
 })();
