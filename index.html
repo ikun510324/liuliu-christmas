@@ -1148,6 +1148,238 @@
       height: 100%;
     }
 
+    .gift-hotspot {
+      position: absolute;
+      z-index: 9;
+      min-width: 42px;
+      min-height: 42px;
+      padding: 0;
+      cursor: pointer;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .6s ease, transform .35s var(--ease);
+    }
+
+    .gift-hotspot.is-ready {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gift-hotspot::before {
+      position: absolute;
+      inset: -8px;
+      content: "";
+      border: 1px solid rgba(255, 224, 148, 0);
+      border-radius: 9px;
+      background: radial-gradient(circle, rgba(255, 219, 129, .2), transparent 65%);
+      box-shadow: 0 0 0 rgba(255, 214, 119, 0);
+      opacity: 0;
+      transform: scale(.86);
+      transition: opacity .3s ease, transform .35s var(--ease), border-color .3s ease, box-shadow .3s ease;
+    }
+
+    .gift-hotspot::after {
+      position: absolute;
+      bottom: calc(100% + 9px);
+      left: 50%;
+      padding: 5px 9px;
+      content: "拆礼物";
+      color: #fff2bd;
+      border: 1px solid rgba(247, 214, 132, .28);
+      border-radius: 999px;
+      background: rgba(5, 24, 18, .92);
+      font-size: 8px;
+      letter-spacing: .16em;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, 5px);
+      transition: opacity .25s ease, transform .3s var(--ease);
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+
+    .gift-hotspot:hover::before,
+    .gift-hotspot:focus-visible::before {
+      opacity: 1;
+      border-color: rgba(255, 226, 154, .65);
+      box-shadow: 0 0 20px rgba(255, 207, 106, .35);
+      transform: scale(1);
+    }
+
+    .gift-hotspot:hover::after,
+    .gift-hotspot:focus-visible::after {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .gift-hotspot:focus-visible {
+      outline: 1px solid rgba(255, 231, 168, .8);
+      outline-offset: 4px;
+    }
+
+    .gift-hotspot.is-opened::after {
+      content: "祝福已拆开";
+      color: rgba(255, 246, 211, .67);
+    }
+
+    .gift-dialog {
+      width: min(92vw, 470px);
+      max-width: 470px;
+      padding: 0;
+      color: var(--cream);
+      border: 0;
+      background: transparent;
+      overflow: visible;
+    }
+
+    .gift-dialog::backdrop {
+      background:
+        radial-gradient(circle at 50% 52%, rgba(35, 91, 67, .22), transparent 38%),
+        rgba(1, 9, 7, .77);
+      backdrop-filter: blur(8px);
+    }
+
+    .gift-dialog[open] {
+      animation: dialogReveal .55s var(--ease) both;
+    }
+
+    .gift-dialog[open]::backdrop {
+      animation: backdropReveal .45s ease both;
+    }
+
+    .gift-card {
+      position: relative;
+      padding: 47px 42px 40px;
+      overflow: hidden;
+      text-align: center;
+      border: 1px solid rgba(244, 207, 128, .35);
+      background:
+        linear-gradient(145deg, rgba(18, 67, 48, .97), rgba(4, 25, 19, .985) 58%, rgba(9, 28, 20, .99));
+      box-shadow:
+        0 36px 100px rgba(0, 0, 0, .48),
+        inset 0 0 60px rgba(232, 195, 109, .035);
+    }
+
+    .gift-card::before {
+      position: absolute;
+      inset: 9px;
+      content: "";
+      border: 1px solid rgba(243, 204, 125, .11);
+      pointer-events: none;
+    }
+
+    .gift-card::after {
+      position: absolute;
+      top: -100px;
+      left: 50%;
+      width: 270px;
+      height: 200px;
+      content: "";
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(238, 205, 126, .13), transparent 67%);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .gift-close {
+      position: absolute;
+      z-index: 2;
+      top: 14px;
+      right: 14px;
+      display: grid;
+      width: 31px;
+      height: 31px;
+      padding: 0;
+      cursor: pointer;
+      color: rgba(255, 249, 229, .58);
+      border: 1px solid rgba(243, 204, 125, .18);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .025);
+      font-size: 15px;
+      place-items: center;
+      transition: color .25s ease, border-color .25s ease, transform .35s var(--ease);
+    }
+
+    .gift-close:hover {
+      color: var(--gold-pale);
+      border-color: rgba(243, 204, 125, .52);
+      transform: rotate(90deg);
+    }
+
+    .gift-dialog-icon {
+      display: grid;
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 20px;
+      color: var(--gold);
+      border: 1px solid rgba(243, 204, 125, .35);
+      border-radius: 50%;
+      font-size: 22px;
+      place-items: center;
+      box-shadow: 0 0 30px rgba(243, 204, 125, .1);
+      animation: giftIconFloat 3.2s ease-in-out infinite;
+    }
+
+    .gift-dialog-kicker {
+      margin: 0 0 12px;
+      color: rgba(243, 204, 125, .68);
+      font-family: "Bodoni 72", Didot, "Times New Roman", serif;
+      font-size: 8px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+    }
+
+    .gift-dialog h2 {
+      margin: 0;
+      color: #fff8e4;
+      font-size: 25px;
+      font-weight: 400;
+      letter-spacing: .04em;
+    }
+
+    .gift-dialog-message {
+      margin: 22px auto 0;
+      max-width: 330px;
+      color: rgba(244, 241, 221, .68);
+      font-size: 13px;
+      line-height: 2;
+      letter-spacing: .12em;
+    }
+
+    .gift-dialog-message::before {
+      display: block;
+      width: 46px;
+      height: 1px;
+      margin: 0 auto 18px;
+      content: "";
+      background: linear-gradient(90deg, transparent, rgba(243, 204, 125, .8), transparent);
+    }
+
+    .gift-dialog-progress {
+      margin-top: 26px;
+      color: rgba(239, 240, 221, .34);
+      font-size: 8px;
+      letter-spacing: .18em;
+    }
+
+    @keyframes dialogReveal {
+      from { opacity: 0; transform: translateY(18px) scale(.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes backdropReveal {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes giftIconFloat {
+      0%, 100% { transform: translateY(1px) rotate(-4deg); }
+      50% { transform: translateY(-5px) rotate(4deg); }
+    }
+
     .stage-readout {
       position: absolute;
       z-index: 10;
@@ -1664,6 +1896,19 @@
         bottom: 2%;
         font-size: 7px;
       }
+
+      .gift-card {
+        padding: 42px 27px 34px;
+      }
+
+      .gift-dialog h2 {
+        font-size: 22px;
+      }
+
+      .gift-dialog-message {
+        font-size: 12px;
+        line-height: 1.9;
+      }
     }
 
     @media (max-height: 720px) and (min-width: 1081px) {
@@ -1836,6 +2081,12 @@
 
       <div class="tree-art" id="tree-art">
         <canvas id="tree-canvas" role="img" aria-label="上千个微光从地面汇聚，螺旋向上生长成圣诞树，彩色灯珠、水晶球饰、金色拱门与树顶烟花依次点亮，送上六六圣诞节快乐"></canvas>
+        <button class="gift-hotspot" type="button" data-gift="0" aria-label="打开给六六的第一份祝福" style="left:23.5%;top:79.5%;width:10%;height:6.2%"></button>
+        <button class="gift-hotspot" type="button" data-gift="1" aria-label="打开给六六的第二份祝福" style="left:31.2%;top:77.2%;width:12.2%;height:7.6%"></button>
+        <button class="gift-hotspot" type="button" data-gift="2" aria-label="打开给六六的第三份祝福" style="left:42.8%;top:78.6%;width:16%;height:8.6%"></button>
+        <button class="gift-hotspot" type="button" data-gift="3" aria-label="打开给六六的第四份祝福" style="left:58.2%;top:77.6%;width:13%;height:7.7%"></button>
+        <button class="gift-hotspot" type="button" data-gift="4" aria-label="打开给六六的第五份祝福" style="left:67.2%;top:80.4%;width:9.6%;height:5.8%"></button>
+        <button class="gift-hotspot" type="button" data-gift="5" aria-label="打开给六六的第六份祝福" style="left:37.3%;top:73.3%;width:9.4%;height:5.8%"></button>
       </div>
 
       <div class="final-flourish" aria-hidden="true"></div>
@@ -1853,6 +2104,17 @@
     <div class="signature" aria-hidden="true">Light becomes wonder</div>
   </main>
 
+  <dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-dialog-title">
+    <div class="gift-card">
+      <button class="gift-close" type="button" aria-label="关闭祝福">×</button>
+      <div class="gift-dialog-icon" aria-hidden="true">✦</div>
+      <p class="gift-dialog-kicker" id="gift-dialog-kicker">A wish for Liuliu</p>
+      <h2 id="gift-dialog-title">给六六的祝福</h2>
+      <p class="gift-dialog-message" id="gift-dialog-message"></p>
+      <p class="gift-dialog-progress" id="gift-dialog-progress">已拆开 1 / 6</p>
+    </div>
+  </dialog>
+
   <script>
     (() => {
       const TAU = Math.PI * 2;
@@ -1868,6 +2130,23 @@
       const percentText = document.getElementById("stage-percent");
       const progressBar = document.getElementById("stage-progress");
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const giftDialog = document.getElementById("gift-dialog");
+      const giftDialogTitle = document.getElementById("gift-dialog-title");
+      const giftDialogKicker = document.getElementById("gift-dialog-kicker");
+      const giftDialogMessage = document.getElementById("gift-dialog-message");
+      const giftDialogProgress = document.getElementById("gift-dialog-progress");
+      const giftClose = document.querySelector(".gift-close");
+      const giftButtons = [...document.querySelectorAll(".gift-hotspot")];
+      const openedGifts = new Set();
+
+      const giftMessages = [
+        { title: "所行皆坦途", message: "愿六六新的一岁，所行皆坦途，所遇皆温柔，每一个认真许下的愿望都有回声。" },
+        { title: "好运常伴", message: "愿六六每天都有小小的惊喜，也有源源不断的好运，生活里永远藏着值得期待的下一颗糖。" },
+        { title: "如愿以偿", message: "愿所有期待都如期而至，所有努力都开花结果；想见的人会相见，想做的事会成功。" },
+        { title: "温柔且有力量", message: "愿六六被这个世界温柔以待，也有足够的勇气奔赴热爱，在喜欢的生活里闪闪发光。" },
+        { title: "健康快乐", message: "愿健康、快乐、自由和爱常伴六六左右。疲惫时有依靠，开心时有人分享，每一天都值得纪念。" },
+        { title: "永远闪闪发光", message: "愿六六眼里有光，心中有暖，脚下有路。无论走到哪里，都是自己人生里最明亮的那颗星。" }
+      ];
 
       const ART = {
         w: 760,
@@ -2931,6 +3210,41 @@
       replayButton.addEventListener("click", () => {
         window.location.reload();
       });
+
+      function openGift(index, button) {
+        const gift = giftMessages[index];
+        if (!gift) return;
+
+        openedGifts.add(index);
+        button.classList.add("is-opened");
+        giftDialogKicker.textContent = `给六六的第 ${String(index + 1).padStart(2, "0")} 份祝福`;
+        giftDialogTitle.textContent = gift.title;
+        giftDialogMessage.textContent = gift.message;
+        giftDialogProgress.textContent = openedGifts.size === giftMessages.length
+          ? "六六的 6 份祝福已全部收下 ✦"
+          : `已拆开 ${openedGifts.size} / ${giftMessages.length}`;
+
+        if (!giftDialog.open) giftDialog.showModal();
+      }
+
+      giftButtons.forEach((button) => {
+        button.addEventListener("pointerdown", (event) => {
+          event.stopPropagation();
+        });
+        button.addEventListener("click", (event) => {
+          event.stopPropagation();
+          openGift(Number(button.dataset.gift), button);
+        });
+      });
+
+      giftClose.addEventListener("click", () => giftDialog.close());
+      giftDialog.addEventListener("click", (event) => {
+        if (event.target === giftDialog) giftDialog.close();
+      });
+
+      window.setTimeout(() => {
+        giftButtons.forEach((button) => button.classList.add("is-ready"));
+      }, reduceMotion ? 0 : 5150);
 
       // Background: deep-space stars, drifting snow and a few fireflies.
       let skyW = 0;
