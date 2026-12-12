@@ -1752,9 +1752,9 @@
       <p class="subcopy">愿六六的每一个愿望，<br>都被漫天星光温柔接住。</p>
 
       <div class="hero-actions">
-        <button class="sound-toggle" type="button" aria-pressed="false" aria-label="开启环境音乐">
+        <button class="sound-toggle" type="button" aria-pressed="false" aria-label="播放 We Wish You a Merry Christmas 纯音乐">
           <span class="sound-orb" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="sound-label">环境音乐</span>
+          <span class="sound-label">圣诞音乐</span>
         </button>
         <button class="replay" type="button" aria-label="重新播放圣诞树生长动画">再看一次</button>
       </div>
@@ -3021,64 +3021,190 @@
       requestAnimationFrame(renderTree);
       requestAnimationFrame(renderSky);
 
-      // Generative glass-bell ambience. Audio starts only after a direct click.
-      let audioContext = null;
-      let musicTimer = null;
-      let noteIndex = 0;
-      const notes = [523.25, 659.25, 783.99, 987.77, 880, 659.25, 587.33, 493.88, 440];
+      // A soft instrumental arrangement of the traditional carol
+      // "We Wish You a Merry Christmas". Audio begins after a direct click.
+      const frequencies = {
+        G3: 196.00, A3: 220.00, B3: 246.94,
+        C4: 261.63, D4: 293.66, E4: 329.63, "F#4": 369.99,
+        G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25,
+        G5: 783.99, B5: 987.77, D6: 1174.66
+      };
 
-      function playBell(frequency, when, volume = .026) {
-        const fundamental = audioContext.createOscillator();
-        const shimmer = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-        const shimmerGain = audioContext.createGain();
-        fundamental.type = "sine";
-        shimmer.type = "sine";
-        fundamental.frequency.setValueAtTime(frequency, when);
-        shimmer.frequency.setValueAtTime(frequency * 2.005, when);
-        gain.gain.setValueAtTime(.0001, when);
-        gain.gain.exponentialRampToValueAtTime(volume, when + .035);
-        gain.gain.exponentialRampToValueAtTime(.0001, when + 3.2);
-        shimmerGain.gain.setValueAtTime(.0001, when);
-        shimmerGain.gain.exponentialRampToValueAtTime(volume * .19, when + .02);
-        shimmerGain.gain.exponentialRampToValueAtTime(.0001, when + 1.6);
-        fundamental.connect(gain).connect(audioContext.destination);
-        shimmer.connect(shimmerGain).connect(audioContext.destination);
-        fundamental.start(when);
-        shimmer.start(when);
-        fundamental.stop(when + 3.3);
-        shimmer.stop(when + 1.7);
+      const melody = [
+        ["D5", .36], ["D5", .36], ["E5", .36], ["D5", .36], ["B4", .64], ["G4", .86],
+        ["D5", .36], ["D5", .36], ["E5", .36], ["D5", .36], ["C5", .64], ["B4", .86],
+        ["D5", .36], ["D5", .36], ["E5", .36], ["D5", .36], ["B4", .64], ["G4", .86],
+        ["B4", .36], ["B4", .36], ["C5", .36], ["B4", .36], ["A4", .64], ["G4", 1.05]
+      ];
+
+      const chordTrack = [
+        { at: 0, duration: 2.94, notes: ["G3", "B3", "D4"] },
+        { at: 2.94, duration: 2.94, notes: ["C4", "E4", "G4"] },
+        { at: 5.88, duration: 2.94, notes: ["G3", "B3", "D4"] },
+        { at: 8.82, duration: 3.13, notes: ["D4", "F#4", "A4"] }
+      ];
+
+      const phraseChimes = [
+        [0, "G5", .018], [2.94, "E5", .015], [5.88, "C5", .015], [8.82, "G5", .018]
+      ];
+
+      const loopDuration = 11.95;
+      let audioContext = null;
+      let instrumentBus = null;
+      let reverbConvolver = null;
+      let musicTimer = null;
+      let musicGeneration = 0;
+      let audioReady = false;
+
+      function createReverbImpulse() {
+        const length = Math.floor(audioContext.sampleRate * 1.8);
+        const impulse = audioContext.createBuffer(2, length, audioContext.sampleRate);
+        for (let channel = 0; channel < impulse.numberOfChannels; channel++) {
+          const data = impulse.getChannelData(channel);
+          for (let i = 0; i < length; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.8);
+          }
+        }
+        return impulse;
       }
 
-      function scheduleMusic() {
-        if (!audioContext || audioContext.state !== "running") return;
-        const now = audioContext.currentTime;
-        const frequency = notes[noteIndex % notes.length];
-        playBell(frequency, now + .04);
-        if (noteIndex % 4 === 0) playBell(frequency / 2, now + .03, .014);
-        if (noteIndex % 3 === 2) playBell(frequency * 1.5, now + .44, .008);
-        noteIndex++;
-        musicTimer = setTimeout(scheduleMusic, 1380);
+      function initializeInstrument() {
+        if (audioReady) return;
+        instrumentBus = audioContext.createGain();
+        instrumentBus.gain.value = .52;
+
+        const compressor = audioContext.createDynamicsCompressor();
+        compressor.threshold.value = -18;
+        compressor.knee.value = 18;
+        compressor.ratio.value = 4;
+        compressor.attack.value = .015;
+        compressor.release.value = .32;
+
+        reverbConvolver = audioContext.createConvolver();
+        reverbConvolver.buffer = createReverbImpulse();
+        const reverbLevel = audioContext.createGain();
+        reverbLevel.gain.value = .16;
+
+        instrumentBus.connect(compressor).connect(audioContext.destination);
+        instrumentBus.connect(reverbConvolver).connect(reverbLevel).connect(audioContext.destination);
+        audioReady = true;
+      }
+
+      function playInstrumentNote(noteName, when, duration, volume, pan = 0, warmth = "sine") {
+        const frequency = typeof noteName === "number" ? noteName : frequencies[noteName];
+        if (!frequency) return;
+
+        const fundamental = audioContext.createOscillator();
+        const overtone = audioContext.createOscillator();
+        const fundamentalGain = audioContext.createGain();
+        const overtoneGain = audioContext.createGain();
+        const panner = audioContext.createStereoPanner();
+
+        fundamental.type = warmth;
+        overtone.type = "sine";
+        fundamental.frequency.setValueAtTime(frequency, when);
+        overtone.frequency.setValueAtTime(frequency * 2.005, when);
+        panner.pan.value = pan;
+
+        fundamentalGain.gain.setValueAtTime(.0001, when);
+        fundamentalGain.gain.linearRampToValueAtTime(volume, when + .018);
+        fundamentalGain.gain.exponentialRampToValueAtTime(.0001, when + duration);
+
+        overtoneGain.gain.setValueAtTime(.0001, when);
+        overtoneGain.gain.linearRampToValueAtTime(volume * .16, when + .012);
+        overtoneGain.gain.exponentialRampToValueAtTime(.0001, when + duration * .58);
+
+        fundamental.connect(fundamentalGain).connect(panner);
+        overtone.connect(overtoneGain).connect(panner);
+        panner.connect(instrumentBus);
+        fundamental.start(when);
+        overtone.start(when);
+        fundamental.stop(when + duration + .08);
+        overtone.stop(when + duration * .62 + .08);
+      }
+
+      function playPhraseChime(noteName, when, volume) {
+        playInstrumentNote(noteName, when, 1.8, volume, -.2, "sine");
+        playInstrumentNote(noteName, when + .12, 1.2, volume * .45, .24, "sine");
+        playInstrumentNote("D6", when + .24, .9, volume * .3, .12, "sine");
+      }
+
+      function scheduleMusicLoop(startTime) {
+        if (!audioContext || !instrumentBus) return;
+        const generation = musicGeneration;
+
+        // Music-box melody with a quiet echo.
+        let cursor = startTime;
+        melody.forEach(([note, duration], index) => {
+          playInstrumentNote(note, cursor, duration + .12, .052, index % 2 ? .12 : -.12, "triangle");
+          if (index % 2 === 0) {
+            playInstrumentNote(note, cursor + .19, duration * .5, .009, index % 4 ? .22 : -.22, "sine");
+          }
+          cursor += duration;
+        });
+
+        // Warm chamber-style chords and a soft bass foundation.
+        chordTrack.forEach((chord) => {
+          chord.notes.forEach((note, index) => {
+            playInstrumentNote(note, startTime + chord.at + index * .025, chord.duration, .012, (index - 1) * .2, "sine");
+          });
+          const bassFrequency = frequencies[chord.notes[0]] / 2;
+          playInstrumentNote(bassFrequency, startTime + chord.at, chord.duration * .96, .022, 0, "triangle");
+        });
+
+        phraseChimes.forEach(([offset, note, volume]) => {
+          playPhraseChime(note, startTime + offset, volume);
+        });
+
+        const nextLoop = startTime + loopDuration;
+        const nextDelay = Math.max(180, (nextLoop - audioContext.currentTime - .45) * 1000);
+        musicTimer = window.setTimeout(() => {
+          if (generation === musicGeneration && soundButton.classList.contains("is-on")) {
+            scheduleMusicLoop(nextLoop);
+          }
+        }, nextDelay);
       }
 
       soundButton.addEventListener("click", async () => {
-        if (!audioContext) {
-          audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioContext.state === "suspended") await audioContext.resume();
-        const isOn = soundButton.classList.toggle("is-on");
-        soundButton.setAttribute("aria-pressed", String(isOn));
-        soundButton.setAttribute("aria-label", isOn ? "关闭环境音乐" : "开启环境音乐");
-        soundButton.querySelector(".sound-label").textContent = isOn ? "星光演奏中" : "环境音乐";
+        const shouldPlay = !soundButton.classList.contains("is-on");
 
-        if (isOn) {
-          scheduleMusic();
+        if (shouldPlay) {
+          if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioContext.state === "suspended") await audioContext.resume();
+          initializeInstrument();
+
+          clearTimeout(musicTimer);
+          musicGeneration++;
+          const now = audioContext.currentTime;
+          instrumentBus.gain.cancelScheduledValues(now);
+          instrumentBus.gain.setValueAtTime(Math.max(instrumentBus.gain.value, .0001), now);
+          instrumentBus.gain.linearRampToValueAtTime(.52, now + .35);
+          scheduleMusicLoop(now + .12);
+
+          soundButton.classList.add("is-on");
+          soundButton.setAttribute("aria-pressed", "true");
+          soundButton.setAttribute("aria-label", "关闭 We Wish You a Merry Christmas 纯音乐");
+          soundButton.querySelector(".sound-label").textContent = "正在演奏";
         } else {
           clearTimeout(musicTimer);
           musicTimer = null;
+          musicGeneration++;
+          const now = audioContext.currentTime;
+          instrumentBus.gain.cancelScheduledValues(now);
+          instrumentBus.gain.setValueAtTime(Math.max(instrumentBus.gain.value, .0001), now);
+          instrumentBus.gain.exponentialRampToValueAtTime(.0001, now + .28);
+
+          soundButton.classList.remove("is-on");
+          soundButton.setAttribute("aria-pressed", "false");
+          soundButton.setAttribute("aria-label", "播放 We Wish You a Merry Christmas 纯音乐");
+          soundButton.querySelector(".sound-label").textContent = "圣诞音乐";
         }
       });
     })();
   </script>
+  <script src="carol.js"></script>
 </body>
 </html>
