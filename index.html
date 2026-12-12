@@ -3031,25 +3031,36 @@
         G5: 783.99, B5: 987.77, D6: 1174.66
       };
 
-      const melody = [
-        ["D5", .36], ["D5", .36], ["E5", .36], ["D5", .36], ["B4", .64], ["G4", .86],
-        ["D5", .36], ["D5", .36], ["E5", .36], ["D5", .36], ["C5", .64], ["B4", .86],
-        ["D5", .36], ["D5", .36], ["E5", .36], ["D5", .36], ["B4", .64], ["G4", .86],
-        ["B4", .36], ["B4", .36], ["C5", .36], ["B4", .36], ["A4", .64], ["G4", 1.05]
+      const melodyGroups = [
+        ["D5", "G4", "G4", "A4", "G4", "F#4", "E4", "E4", "E4"],
+        ["A4", "A4", "B4", "A4", "G4", "F#4", "D5", "D5"],
+        ["B4", "B4", "C5", "B4", "A4", "G4", "E4", "D5", "D5"],
+        ["E4", "A4", "F#4", "G4", "D5"],
+        ["G4", "G4", "G4", "F#4", "F#4"],
+        ["G4", "F#4", "E4", "D5", "A4"],
+        ["B4", "A4", "A4", "G4", "G4", "D5", "D5", "D5"],
+        ["E4", "A4", "F#4", "G4"]
       ];
 
-      const chordTrack = [
-        { at: 0, duration: 2.94, notes: ["G3", "B3", "D4"] },
-        { at: 2.94, duration: 2.94, notes: ["C4", "E4", "G4"] },
-        { at: 5.88, duration: 2.94, notes: ["G3", "B3", "D4"] },
-        { at: 8.82, duration: 3.13, notes: ["D4", "F#4", "A4"] }
-      ];
+      const bassRoots = ["G3", "D3", "G3", "C3", "G3", "E3", "G3", "C3"];
+      const melody = [];
+      const chordTrack = [];
+      const phraseChimes = [];
+      let melodyCursor = 0;
 
-      const phraseChimes = [
-        [0, "G5", .018], [2.94, "E5", .015], [5.88, "C5", .015], [8.82, "G5", .018]
-      ];
+      melodyGroups.forEach((group, groupIndex) => {
+        const phraseStart = melodyCursor;
+        group.forEach((note, noteIndex) => {
+          const duration = noteIndex === group.length - 1 ? .82 : .4;
+          melody.push([note, duration]);
+          melodyCursor += duration;
+        });
+        const duration = melodyCursor - phraseStart;
+        chordTrack.push({ at: phraseStart, duration, notes: [bassRoots[groupIndex]] });
+        phraseChimes.push([phraseStart, groupIndex % 2 === 0 ? "G5" : "E5", .012]);
+      });
 
-      const loopDuration = 11.95;
+      const loopDuration = melodyCursor + .35;
       let audioContext = null;
       let instrumentBus = null;
       let reverbConvolver = null;
@@ -3205,6 +3216,6 @@
       });
     })();
   </script>
-  <script src="carol.js"></script>
+  <script src="carol.js?v=3"></script>
 </body>
 </html>
