@@ -26,6 +26,7 @@
   audio.setAttribute("webkit-playsinline", "");
 
   const frequencies = {
+    C3: 130.81, D3: 146.83, E3: 164.81,
     G3: 196.00, A3: 220.00, B3: 246.94,
     C4: 261.63, D4: 293.66, E4: 329.63, "F#4": 369.99,
     G4: 392.00, A4: 440.00, B4: 493.88,
@@ -99,18 +100,24 @@
   }
 
   function prepareSynth() {
-    if (!audioContext) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return false;
-      audioContext = new AudioContextClass();
-      synthMaster = audioContext.createGain();
-      synthMaster.gain.value = .0001;
-      synthMaster.connect(audioContext.destination);
+    try {
+      if (!audioContext) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return false;
+        audioContext = new AudioContextClass();
+        synthMaster = audioContext.createGain();
+        synthMaster.gain.value = .0001;
+        synthMaster.connect(audioContext.destination);
+      }
+      if (audioContext.state === "suspended") {
+        audioContext.resume()?.catch(() => {});
+      }
+      return true;
+    } catch {
+      audioContext = null;
+      synthMaster = null;
+      return false;
     }
-    if (audioContext.state === "suspended") {
-      audioContext.resume().catch(() => {});
-    }
-    return true;
   }
 
   function playSynthNote(noteName, when, duration, volume, pan = 0, type = "triangle") {
@@ -121,13 +128,20 @@
     const overtone = audioContext.createOscillator();
     const gain = audioContext.createGain();
     const overtoneGain = audioContext.createGain();
-    const panner = audioContext.createStereoPanner();
+    let panner = null;
+    try {
+      if (typeof audioContext.createStereoPanner === "function") {
+        panner = audioContext.createStereoPanner();
+      }
+    } catch {
+      // Continue with a centered mono voice if stereo panning is unavailable.
+    }
 
     oscillator.type = type;
     overtone.type = "sine";
     oscillator.frequency.setValueAtTime(frequency, when);
     overtone.frequency.setValueAtTime(frequency * 2.005, when);
-    panner.pan.value = pan;
+    if (panner) panner.pan.value = pan;
 
     gain.gain.setValueAtTime(.0001, when);
     gain.gain.linearRampToValueAtTime(volume, when + .018);
@@ -136,9 +150,17 @@
     overtoneGain.gain.linearRampToValueAtTime(volume * .15, when + .012);
     overtoneGain.gain.exponentialRampToValueAtTime(.0001, when + duration * .56);
 
-    oscillator.connect(gain).connect(panner);
-    overtone.connect(overtoneGain).connect(panner);
-    panner.connect(synthMaster);
+    oscillator.connect(gain);
+    overtone.connect(overtoneGain);
+    if (panner) {
+      gain.connect(panner);
+      overtoneGain.connect(panner);
+      panner.connect(synthMaster);
+    } else {
+      // Older Web Audio implementations can still play the melody in mono.
+      gain.connect(synthMaster);
+      overtoneGain.connect(synthMaster);
+    }
     oscillator.start(when);
     overtone.start(when);
     oscillator.stop(when + duration + .08);
