@@ -2155,7 +2155,7 @@
       document.documentElement.classList.toggle("low-performance", lowPerformance);
 
       const quality = {
-        particles: lowPerformance ? 720 : 1180,
+        particles: lowPerformance ? 860 : 1360,
         branchLevels: lowPerformance ? 15 : 20,
         garlandSamples: lowPerformance ? 120 : 180,
         ornaments: lowPerformance ? 28 : 40,
@@ -2163,7 +2163,8 @@
         crystalDrops: lowPerformance ? 22 : 32,
         constellation: lowPerformance ? 24 : 36,
         foregroundSnow: lowPerformance ? 18 : 28,
-        maxDpr: lowPerformance ? 1.15 : 1.5,
+        treeDpr: lowPerformance ? 1.5 : 1.75,
+        skyDpr: lowPerformance ? 1 : 1.2,
         treeFrameMs: lowPerformance ? 33 : 22,
         skyFrameMs: lowPerformance ? 42 : 30
       };
@@ -2341,7 +2342,7 @@
             angle,
             delay: .86 + heightFraction * 2.48 + range(0, .3),
             gold: random() < .08,
-            alpha: range(.14, .42)
+            alpha: range(.2, .52)
           });
         }
       }
@@ -2458,7 +2459,7 @@
         const rect = art.getBoundingClientRect();
         artWidth = Math.max(1, rect.width);
         artHeight = Math.max(1, rect.height);
-        artDpr = Math.min(window.devicePixelRatio || 1, quality.maxDpr);
+        artDpr = Math.min(window.devicePixelRatio || 1, quality.treeDpr);
         canvas.width = Math.round(artWidth * artDpr);
         canvas.height = Math.round(artHeight * artDpr);
         artScale = Math.min(artWidth / ART.w, artHeight / ART.h);
@@ -2676,10 +2677,12 @@
             depth: midpoint.depth - .06,
             draw: () => {
               const front = (midpoint.depth + 1) / 2;
+              ctx.lineCap = "round";
+              ctx.lineJoin = "round";
               ctx.strokeStyle = branch.gold
                 ? `rgba(236, 205, 126, ${branch.alpha * (.48 + front * .5)})`
                 : `rgba(112, 188, 139, ${branch.alpha * (.34 + front * .55)})`;
-              ctx.lineWidth = .6 + front * .72;
+              ctx.lineWidth = .72 + front * .88;
               ctx.beginPath();
               ctx.moveTo(points[0].x, points[0].y);
               for (let i = 1; i < points.length; i++) {
@@ -3295,7 +3298,7 @@
       let skyStart = performance.now();
 
       function resizeSky() {
-        skyDpr = Math.min(window.devicePixelRatio || 1, quality.maxDpr);
+        skyDpr = Math.min(window.devicePixelRatio || 1, quality.skyDpr);
         skyW = window.innerWidth;
         skyH = window.innerHeight;
         sky.width = Math.floor(skyW * skyDpr);
