@@ -17,3 +17,24 @@
   .hero-copy::after { display: block; margin: 17px auto 0; color: rgba(245, 217, 142, .58); content: "↓  继续向下，遇见圣诞树  ↓"; font-family: "Bodoni 72", Didot, "Times New Roman", serif; font-size: 8px; letter-spacing: .2em; opacity: 0; animation: softIn 1s 4.2s var(--ease) forwards; }
   .tree-stage { height: min(62svh, 570px); }
 }
+
+/* Give a few existing flakes a soft crystalline glint without adding particles. */
+.snowfall .snowflake:nth-child(9n + 4)::after,
+.snowfall .snowflake:nth-child(9n + 8)::after {
+  position: absolute;
+  inset: -48%;
+  content: "";
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 255, 247, .95) 0 7%, transparent 12%),
+    linear-gradient(0deg, transparent 45%, rgba(255, 255, 244, .68) 49% 51%, transparent 55%),
+    linear-gradient(90deg, transparent 45%, rgba(255, 255, 244, .68) 49% 51%, transparent 55%);
+  opacity: 0;
+  pointer-events: none;
+  animation: snowGlint 3.8s ease-in-out var(--snow-delay) infinite;
+}
+
+@keyframes snowGlint {
+  0%, 100% { opacity: .08; transform: scale(.68) rotate(0deg); }
+  50% { opacity: .62; transform: scale(1) rotate(22deg); }
+}
