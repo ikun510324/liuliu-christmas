@@ -1979,7 +1979,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="polish.css?v=8">
+  <link rel="stylesheet" href="polish.css?v=9">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -2027,11 +2027,19 @@
         <button class="replay" type="button" aria-label="重新播放圣诞树生长动画">再看一次</button>
         <button class="finale-trigger" id="finale-trigger" type="button" hidden>开启最终信封</button>
       </div>
+      <p class="music-status" id="music-status" role="status" aria-live="polite" aria-atomic="true">音乐待播放 · 轻触按钮开始</p>
 
       <div class="hero-meta" aria-label="圣诞主题信息">
         <span><b>FOR</b> 六六</span>
         <span><b>DATE</b> 25 · 12 · 2026</span>
         <span><b>WITH</b> LOVE &amp; LIGHT</span>
+      </div>
+      <div class="gift-progress">
+        <span class="gift-progress-label">六份祝福</span>
+        <span class="gift-progress-track" role="progressbar" aria-label="礼物开启进度" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+          <span class="gift-progress-fill" id="gift-progress-fill"></span>
+        </span>
+        <output class="gift-progress-count" id="gift-progress-count" aria-live="polite" aria-atomic="true">0 / 6</output>
       </div>
     </section>
 
@@ -2126,6 +2134,9 @@
         <output id="tree-zoom-value">100%</output>
         <button type="button" data-zoom="in" aria-label="放大圣诞树">+</button>
       </div>
+      <button class="snow-toggle" id="snow-toggle" type="button" aria-pressed="true" aria-label="关闭雪花效果">
+        <span aria-hidden="true">❄</span><span id="snow-toggle-label">雪花 · 轻量</span>
+      </button>
 
       <div class="final-flourish" aria-hidden="true"></div>
       <div class="view-hint" aria-hidden="true">拖动树身 · 环绕观看</div>
@@ -2142,13 +2153,13 @@
     <div class="signature" aria-hidden="true">Light becomes wonder</div>
   </main>
 
-  <dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-dialog-title">
+  <dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-dialog-title" aria-describedby="gift-dialog-message">
     <div class="gift-card">
       <button class="gift-close" type="button" aria-label="关闭祝福">×</button>
       <div class="gift-dialog-icon" aria-hidden="true">✦</div>
       <p class="gift-dialog-kicker" id="gift-dialog-kicker">A wish for Liuliu</p>
       <h2 id="gift-dialog-title">给六六的祝福</h2>
-      <p class="gift-dialog-message" id="gift-dialog-message"></p>
+      <p class="gift-dialog-message" id="gift-dialog-message" aria-live="polite" aria-atomic="true"></p>
       <p class="gift-dialog-progress" id="gift-dialog-progress">已拆开 1 / 6</p>
     </div>
   </dialog>
@@ -2171,6 +2182,10 @@
           <p>亲爱的六六：</p>
           <p>谢谢你把这一路的星光都收进心里。愿新的一年平安、自由，常有欢喜；愿你被爱照亮，也勇敢奔向自己喜欢的生活。</p>
           <p>圣诞快乐。愿每个冬天，都有人为你点亮灯火。</p>
+          <div class="letter-actions">
+            <button type="button" id="letter-reread">再读一遍</button>
+            <button type="button" id="letter-close">收起信件</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2214,6 +2229,23 @@
         treeFrameMs: lowPerformance ? 40 : 30,
         skyFrameMs: lowPerformance ? 42 : 33
       };
+      const snowToggle = document.getElementById("snow-toggle");
+      const snowToggleLabel = document.getElementById("snow-toggle-label");
+      const SNOW_STORAGE_KEY = "liuliu-noel-snow-mode-v1";
+      let snowMode = "light";
+      try {
+        const savedSnowMode = localStorage.getItem(SNOW_STORAGE_KEY);
+        if (savedSnowMode === "light" || savedSnowMode === "off") snowMode = savedSnowMode;
+      } catch {
+        // The snow control remains available when storage is disabled.
+      }
+      function updateSnowToggle() {
+        if (!snowToggle) return;
+        const enabled = snowMode === "light";
+        snowToggle.setAttribute("aria-pressed", String(enabled));
+        snowToggle.setAttribute("aria-label", enabled ? "关闭雪花效果" : "开启轻量雪花效果");
+        if (snowToggleLabel) snowToggleLabel.textContent = enabled ? "雪花 · 轻量" : "雪花 · 关闭";
+      }
       const giftDialog = document.getElementById("gift-dialog");
       const giftDialogTitle = document.getElementById("gift-dialog-title");
       const giftDialogKicker = document.getElementById("gift-dialog-kicker");
@@ -2222,6 +2254,9 @@
       const giftDialogIcon = document.querySelector(".gift-dialog-icon");
       const giftClose = document.querySelector(".gift-close");
       const giftButtons = [...document.querySelectorAll(".gift-hotspot")];
+      const giftProgressTrack = document.querySelector(".gift-progress-track");
+      const giftProgressFill = document.getElementById("gift-progress-fill");
+      const giftProgressCount = document.getElementById("gift-progress-count");
       const openedGifts = new Set();
 
       const giftMessages = [
@@ -2232,6 +2267,16 @@
         { id: "gift-05", title: "健康快乐", message: "愿健康、快乐、自由和爱常伴六六左右。疲惫时有依靠，开心时有人分享，每一天都值得纪念。" },
         { id: "gift-06", title: "永远闪闪发光", message: "愿六六眼里有光，心中有暖，脚下有路。无论走到哪里，都是自己人生里最明亮的那颗星。" }
       ];
+      function updateGiftProgress() {
+        const total = giftMessages.length;
+        const count = Math.min(openedGifts.size, total);
+        if (giftProgressTrack) {
+          giftProgressTrack.setAttribute("aria-valuenow", String(count));
+          giftProgressTrack.setAttribute("aria-valuetext", count + " / " + total + " 份祝福已收下");
+        }
+        if (giftProgressFill) giftProgressFill.style.transform = "scaleX(" + (total ? count / total : 0) + ")";
+        if (giftProgressCount) giftProgressCount.textContent = count + " / " + total;
+      }
       const GIFT_STORAGE_KEY = "liuliu-noel-opened-gifts-v1";
       const knownGiftIds = new Set(giftMessages.map((gift) => gift.id));
       try {
@@ -2246,6 +2291,7 @@
         const gift = giftMessages[Number(button.dataset.gift)];
         if (gift && openedGifts.has(gift.id)) button.classList.add("is-opened");
       });
+      updateGiftProgress();
 
 
       const ART = {
@@ -2279,9 +2325,10 @@
 
       function createForegroundSnow() {
         const layer = document.getElementById("snowfall");
-        if (!layer || reduceMotion) return;
+        if (!layer) return;
         layer.replaceChildren();
-        const count = quality.foregroundSnow;
+        if (reduceMotion || snowMode === "off") return;
+        const count = Math.min(quality.foregroundSnow, lowPerformance ? 8 : 14);
         const farLimit = Math.ceil(count * .3);
         const nearStart = count - Math.ceil(count * .2);
 
@@ -3351,6 +3398,7 @@
 
         openedGifts.add(gift.id);
         button.classList.add("is-opened");
+        updateGiftProgress();
         try {
           localStorage.setItem(GIFT_STORAGE_KEY, JSON.stringify(Array.from(openedGifts)));
         } catch {
@@ -3436,7 +3484,9 @@
         skyCtx.setTransform(skyDpr, 0, 0, skyDpr, 0, 0);
 
         const starCount = Math.round(clamp(skyW * skyH / 11500, 52, 125));
-        const snowCount = Math.round(clamp(skyW * skyH / 15500, 34, 82));
+        const snowCount = snowMode === "light" && !reduceMotion
+          ? Math.round(clamp(skyW * skyH / 27000, 12, lowPerformance ? 28 : 44))
+          : 0;
         skyStars = Array.from({ length: starCount }, () => ({
           x: random() * skyW,
           y: random() * skyH,
@@ -3507,6 +3557,21 @@
       resizeTreeCanvas();
       resizeSky();
       createForegroundSnow();
+      updateSnowToggle();
+      if (snowToggle) {
+        snowToggle.addEventListener("click", () => {
+          snowMode = snowMode === "light" ? "off" : "light";
+          updateSnowToggle();
+          try {
+            localStorage.setItem(SNOW_STORAGE_KEY, snowMode);
+          } catch {
+            // The current preference remains active for this session.
+          }
+          resizeSky();
+          createForegroundSnow();
+          queueSkyFrame();
+        });
+      }
 
       let resizeTimer = 0;
       window.addEventListener("resize", () => {
@@ -3542,9 +3607,11 @@
         if (reduceMotion) {
           const snowfallLayer = document.getElementById("snowfall");
           if (snowfallLayer) snowfallLayer.replaceChildren();
+          snow = [];
           treeStart = performance.now() - 7000;
         } else {
           treeStart = performance.now();
+          resizeSky();
           createForegroundSnow();
         }
         queueTreeFrame();
@@ -3576,7 +3643,7 @@
 
     })();
   </script>
-  <script src="experience.js?v=4"></script>
-  <script src="carol.js?v=8"></script>
+  <script src="experience.js?v=5"></script>
+  <script src="carol.js?v=9"></script>
 </body>
 </html>
