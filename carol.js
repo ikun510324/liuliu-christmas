@@ -89,9 +89,7 @@
           ? "播放未启动，请检查设备媒体音量或静音设置后再轻触重试。"
           : label === "切回页面后轻触继续"
             ? "音乐暂时停下了，切回页面后轻触即可继续。"
-            : label === "圣诞音乐"
-              ? "最终信封已打开，音乐已停止。"
-              : "音乐已暂停 · 轻触按钮可继续播放。");
+          : "音乐已暂停 · 轻触按钮可继续播放。");
     }
   }
 
@@ -307,7 +305,7 @@
   window.addEventListener("pagehide", () => {
     if (mode !== "idle") stopMusic("轻触播放", "页面已离开，音乐已停止。");
   });
-  document.addEventListener("christmas:finale-open", () => {
-    if (mode !== "idle") stopMusic("圣诞音乐", "最终信封已打开，音乐已停止。");
+  document.addEventListener("christmas:finale-close", () => {
+    if (mode !== "idle") stopMusic("轻触播放", "最终信件已收起，音乐已停止。");
   });
 })();

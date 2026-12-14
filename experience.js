@@ -54,6 +54,10 @@
     finaleDialog.showModal();
   }
 
+  finaleDialog.addEventListener("close", () => {
+    document.dispatchEvent(new CustomEvent("christmas:finale-close"));
+  });
+
   giftButtons.forEach((button) => {
     button.addEventListener("click", () => {
       if (!allGiftsOpened()) return;
