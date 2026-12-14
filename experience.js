@@ -42,8 +42,11 @@
   const envelope = document.getElementById("final-envelope");
   const finalMessage = document.getElementById("final-message");
   const finalMessageSlot = document.getElementById("final-message-slot");
+  const letterReread = document.getElementById("letter-reread");
+  const letterClose = document.getElementById("letter-close");
   let finaleShown = false;
   let finaleTimer = 0;
+  let letterRevealTimer = 0;
 
   const wishes = [
     { title: "愿你常有欢喜", text: "愿平凡的日子里，也常有值得期待的小小欢喜。" },
@@ -117,17 +120,41 @@
   if (allGiftsOpened() && finaleTrigger) finaleTrigger.hidden = false;
 
   if (envelope && finalMessage && finalMessageSlot) {
+    function animateLetterText() {
+      finalMessage.classList.remove("is-visible");
+      void finalMessage.offsetHeight;
+      window.requestAnimationFrame(() => finalMessage.classList.add("is-visible"));
+    }
+
+    function revealLetter() {
+      finalMessageSlot.setAttribute("aria-hidden", "false");
+      finalMessageSlot.classList.add("is-visible");
+      animateLetterText();
+    }
+
+    function foldLetter() {
+      window.clearTimeout(letterRevealTimer);
+      envelope.setAttribute("aria-expanded", "false");
+      envelope.classList.remove("is-open");
+      finalMessageSlot.setAttribute("aria-hidden", "true");
+      finalMessageSlot.classList.remove("is-visible");
+      try {
+        envelope.focus({ preventScroll: true });
+      } catch {
+        envelope.focus();
+      }
+    }
+
     envelope.addEventListener("click", () => {
       if (envelope.getAttribute("aria-expanded") === "true") return;
       envelope.setAttribute("aria-expanded", "true");
       envelope.classList.add("is-open");
-      window.setTimeout(() => {
-        finalMessageSlot.setAttribute("aria-hidden", "false");
-        finalMessageSlot.classList.add("is-visible");
-        window.requestAnimationFrame(() => finalMessage.classList.add("is-visible"));
-      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 560);
+      window.clearTimeout(letterRevealTimer);
+      letterRevealTimer = window.setTimeout(revealLetter, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 560);
       document.dispatchEvent(new CustomEvent("christmas:finale-open"));
     });
+    if (letterReread) letterReread.addEventListener("click", animateLetterText);
+    if (letterClose) letterClose.addEventListener("click", foldLetter);
   }
 
   const art = document.getElementById("tree-art");

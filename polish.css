@@ -8,6 +8,12 @@
 .sound-toggle { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 8px 24px rgba(0, 0, 0, .18); }
 .sound-toggle.is-on { color: var(--gold-pale); border-color: rgba(243, 204, 125, .52); background: rgba(243, 204, 125, .07); }
 .replay { color: rgba(255, 249, 231, .72); }
+.music-status { min-height: 1.35em; margin: 6px 0 0; color: rgba(248, 243, 233, .62); font-size: 10px; letter-spacing: .06em; }
+.gift-progress { display: flex; align-items: center; justify-content: center; gap: 10px; width: min(270px, 76vw); margin: 13px auto 0; color: rgba(248, 243, 233, .72); font-size: 11px; letter-spacing: .08em; }
+.gift-progress-label { white-space: nowrap; }
+.gift-progress-track { display: block; width: clamp(74px, 11vw, 112px); height: 3px; overflow: hidden; border-radius: 99px; background: rgba(248, 243, 233, .18); }
+.gift-progress-fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8ea8c3, #d8b878); transform: scaleX(0); transform-origin: left center; transition: transform .45s cubic-bezier(.2, .75, .25, 1); }
+.gift-progress-count { min-width: 38px; color: #f2d88f; font-variant-numeric: tabular-nums; text-align: right; }
 .tree-stage { background: radial-gradient(ellipse at 50% 53%, rgba(70, 132, 90, .055), transparent 56%); }
 .gift-hotspot:focus-visible { opacity: 1; outline: 1px solid rgba(255, 231, 171, .86); outline-offset: 2px; }
 .gift-hotspot:focus-visible::before { border-color: rgba(255, 224, 148, .62); box-shadow: 0 0 22px rgba(255, 214, 119, .28); opacity: 1; transform: scale(1); }
@@ -89,6 +95,11 @@
 .tree-controls button:hover,
 .tree-controls button:focus-visible { color: #fff0b8; border-color: #d8b878; outline: 2px solid rgba(216, 184, 120, .38); outline-offset: 2px; }
 .tree-controls output { min-width: 38px; text-align: center; font-size: 9px; letter-spacing: .05em; }
+.snow-toggle { position: absolute; z-index: 18; top: 84px; right: max(14px, 2.2vw); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; color: rgba(248, 243, 233, .82); border: 1px solid rgba(216, 184, 120, .2); border-radius: 999px; background: rgba(7, 20, 38, .64); font-size: 10px; letter-spacing: .06em; cursor: pointer; touch-action: manipulation; }
+.snow-toggle > span:first-child { color: #f2d88f; font-size: 14px; }
+.snow-toggle:hover,
+.snow-toggle:focus-visible { color: #fff0b8; border-color: rgba(216, 184, 120, .58); outline: 2px solid rgba(216, 184, 120, .3); outline-offset: 2px; }
+.snow-toggle[aria-pressed="false"] { color: rgba(248, 243, 233, .56); }
 .wish-stars { position: absolute; z-index: 7; inset: 0; pointer-events: none; }
 .wish-star {
   position: absolute;
@@ -179,6 +190,10 @@
 .final-message.is-visible p:nth-child(3) { animation-delay: .28s; }
 @keyframes letterReveal { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes letterLineReveal { to { opacity: 1; transform: translateY(0); } }
+.letter-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 2px; }
+.letter-actions button { min-height: 40px; padding: 0 13px; color: #fff0b8; border: 1px solid rgba(216, 184, 120, .36); border-radius: 999px; background: rgba(216, 184, 120, .07); font: inherit; font-size: 11px; cursor: pointer; touch-action: manipulation; }
+.letter-actions button:hover,
+.letter-actions button:focus-visible { border-color: rgba(216, 184, 120, .78); background: rgba(216, 184, 120, .14); outline: 2px solid rgba(216, 184, 120, .26); outline-offset: 2px; }
 .finale-trigger { padding: 9px 14px; color: #fff0b8; border: 1px solid rgba(216, 184, 120, .45); border-radius: 999px; background: rgba(16, 39, 68, .62); font-size: 10px; cursor: pointer; }
 .finale-ready .final-flourish { animation: finaleGlow 1.4s ease-in-out 2; }
 @keyframes finaleGlow { 50% { opacity: .68; filter: drop-shadow(0 0 18px rgba(216, 184, 120, .65)); transform: translate(-50%, -50%) rotate(-8deg) scale(1.04); } }
@@ -190,11 +205,19 @@
   .finale-dialog::backdrop { background: rgba(1, 8, 19, .9); }
 }
 @media (max-width: 600px) {
+  .topbar { font-size: 9px; }
+  .eyebrow { font-size: 9px; }
   .hero-actions { flex-wrap: wrap; gap: 8px; }
   .volume-control { gap: 5px; min-height: 44px; padding: 0 7px; }
   .music-volume { width: 62px; }
-  .tree-controls { top: 46%; right: 34px; gap: 5px; padding: 6px 4px; }
+  .music-status { font-size: 11px; }
+  .hero-meta { font-size: 8.5px; letter-spacing: .08em; }
+  .hero-meta span { padding: 0 6px; }
+  .gift-progress { width: min(280px, 82vw); margin-top: 11px; font-size: 11px; }
+  .tree-controls { top: 12px; right: 12px; grid-auto-flow: column; gap: 3px; padding: 4px; transform: none; }
   .tree-controls button { width: 44px; height: 44px; }
+  .tree-controls output { min-width: 34px; font-size: 10px; }
+  .snow-toggle { top: 12px; right: auto; left: 12px; gap: 6px; min-height: 44px; padding: 0 10px; font-size: 10px; }
   .wish-star { width: 44px; height: 44px; }
   .wish-star:nth-child(2) { left: 72%; }
   .wish-star:nth-child(3) { left: 2%; }
@@ -202,6 +225,7 @@
   .wish-star:nth-child(5) { top: 86%; left: 8%; }
   .finale-card { padding: 42px 24px 30px; }
   .final-message { font-size: 12px; }
+  .letter-actions button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wish-star.is-active { animation: none; }

@@ -2,6 +2,7 @@
   const currentButton = document.querySelector(".sound-toggle");
   const volumeControl = document.querySelector(".music-volume");
   const volumeValue = document.querySelector(".music-volume-value");
+  const musicStatus = document.getElementById("music-status");
   if (!currentButton) return;
 
   // Replacing the button drops the legacy inline audio listener cleanly.
@@ -74,13 +75,24 @@
     if (volumeControl) volumeControl.setAttribute("aria-valuetext", Math.round(volume * 100) + "%");
   }
 
-  function setButtonState(playing, label) {
+  function setButtonState(playing, label, detail) {
     button.classList.toggle("is-on", playing);
     button.setAttribute("aria-pressed", String(playing));
     button.setAttribute("aria-label", playing
       ? "暂停 We Wish You a Merry Christmas 纯音乐"
       : "播放 We Wish You a Merry Christmas 纯音乐");
     button.querySelector(".sound-label").textContent = label || (playing ? "正在演奏" : "轻触播放");
+    if (musicStatus) {
+      musicStatus.textContent = detail || (playing
+        ? "音乐正在播放 · 轻触按钮可暂停。"
+        : label === "点击重试"
+          ? "播放未启动，请检查设备媒体音量或静音设置后再轻触重试。"
+          : label === "切回页面后轻触继续"
+            ? "音乐暂时停下了，切回页面后轻触即可继续。"
+            : label === "圣诞音乐"
+              ? "最终信封已打开，音乐已停止。"
+              : "音乐已暂停 · 轻触按钮可继续播放。");
+    }
   }
 
   function ensureContext() {
@@ -103,7 +115,7 @@
         if (mode === "synth" && audioContext && audioContext.state !== "running") {
           window.clearTimeout(loopTimer);
           mode = "idle";
-          setButtonState(false, "切回页面后轻触继续");
+          setButtonState(false, "切回页面后轻触继续", "音乐被浏览器暂停了，切回页面后轻触即可继续。");
         }
       });
       return true;
@@ -197,7 +209,9 @@
         await mediaAudio.play();
         if (!mediaAudio.paused && mediaAudio.readyState >= 2) {
           mode = "media";
-          setButtonState(true, "正在演奏");
+          setButtonState(true, "正在演奏", volume === 0
+            ? "音乐已启动，但音量为 0%；调高音量即可听到声音。"
+            : "音乐正在播放 · 轻触按钮可暂停。");
           return true;
         }
       } catch {
@@ -214,7 +228,7 @@
     if (!ensureContext()) {
       const started = await startMediaFallback();
       playbackPending = false;
-      if (!started) setButtonState(false, "点击重试");
+      if (!started) setButtonState(false, "点击重试", "当前浏览器暂时无法播放音乐，请检查网络和媒体音量后重试。");
       return;
     }
 
@@ -230,25 +244,27 @@
       master.gain.setValueAtTime(Math.max(master.gain.value, .0001), now);
       master.gain.linearRampToValueAtTime(.48 * volume, now + .5);
       scheduleLoop(now + .08);
-      setButtonState(true, "正在演奏");
+      setButtonState(true, "正在演奏", volume === 0
+        ? "音乐已启动，但音量为 0%；调高音量即可听到声音。"
+        : "音乐正在播放 · 轻触按钮可暂停。");
     } catch {
       if (request === generation) {
         mode = "idle";
-        setButtonState(false, "点击重试");
+        setButtonState(false, "点击重试", "播放未启动，请检查设备媒体音量或静音设置后再轻触重试。");
       }
     } finally {
       playbackPending = false;
     }
   }
 
-  function stopMusic(label = "轻触播放") {
+  function stopMusic(label = "轻触播放", detail) {
     const previousMode = mode;
     generation++;
     window.clearTimeout(loopTimer);
     loopTimer = 0;
     mode = "idle";
     playbackPending = false;
-    setButtonState(false, label);
+    setButtonState(false, label, detail);
     if (mediaAudio && previousMode === "media") {
       mediaAudio.pause();
       return;
@@ -269,7 +285,7 @@
   }
 
   button.addEventListener("click", () => {
-    if (mode !== "idle") stopMusic();
+    if (mode !== "idle") stopMusic("轻触播放", "音乐已暂停 · 轻触按钮可继续播放。");
     else startMusic();
   });
 
@@ -286,12 +302,12 @@
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && mode !== "idle") stopMusic("切回页面后轻触继续");
+    if (document.hidden && mode !== "idle") stopMusic("切回页面后轻触继续", "音乐暂时停下了，切回页面后轻触即可继续。");
   });
   window.addEventListener("pagehide", () => {
-    if (mode !== "idle") stopMusic("轻触播放");
+    if (mode !== "idle") stopMusic("轻触播放", "页面已离开，音乐已停止。");
   });
   document.addEventListener("christmas:finale-open", () => {
-    if (mode !== "idle") stopMusic("圣诞音乐");
+    if (mode !== "idle") stopMusic("圣诞音乐", "最终信封已打开，音乐已停止。");
   });
 })();
