@@ -1979,7 +1979,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="polish.css?v=6">
+  <link rel="stylesheet" href="polish.css?v=8">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -2159,16 +2159,19 @@
       <p class="gift-dialog-kicker">A letter for Liuliu</p>
       <h2 id="finale-title">最后一份星光</h2>
       <div class="envelope-wrap">
-        <button class="envelope" id="final-envelope" type="button" aria-expanded="false" aria-controls="final-message">
+        <button class="envelope" id="final-envelope" type="button" aria-expanded="false" aria-controls="final-message-slot">
+          <span class="envelope-letter" aria-hidden="true"></span>
           <span class="envelope-flap" aria-hidden="true"></span>
           <span class="envelope-seal" aria-hidden="true">✦</span>
           <span class="envelope-hint">轻触，打开信笺</span>
         </button>
       </div>
-      <div class="final-message" id="final-message" hidden>
-        <p>亲爱的六六：</p>
-        <p>谢谢你把这一路的星光都收进心里。愿新的一年平安、自由，常有欢喜；愿你被爱照亮，也勇敢奔向自己喜欢的生活。</p>
-        <p>圣诞快乐。愿每个冬天，都有人为你点亮灯火。</p>
+      <div class="letter-slot" id="final-message-slot" aria-hidden="true">
+        <div class="final-message" id="final-message">
+          <p>亲爱的六六：</p>
+          <p>谢谢你把这一路的星光都收进心里。愿新的一年平安、自由，常有欢喜；愿你被爱照亮，也勇敢奔向自己喜欢的生活。</p>
+          <p>圣诞快乐。愿每个冬天，都有人为你点亮灯火。</p>
+        </div>
       </div>
     </div>
   </dialog>
@@ -3573,7 +3576,7 @@
 
     })();
   </script>
-  <script src="experience.js?v=2"></script>
+  <script src="experience.js?v=4"></script>
   <script src="carol.js?v=8"></script>
 </body>
 </html>
