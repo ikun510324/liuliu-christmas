@@ -2118,7 +2118,7 @@
         <button class="gift-hotspot" type="button" id="gift-03" data-gift="2" aria-label="打开给六六的第三份祝福" style="left:42.8%;top:78.6%;width:16%;height:8.6%"></button>
         <button class="gift-hotspot" type="button" id="gift-04" data-gift="3" aria-label="打开给六六的第四份祝福" style="left:58.2%;top:77.6%;width:13%;height:7.7%"></button>
         <button class="gift-hotspot" type="button" id="gift-05" data-gift="4" aria-label="打开给六六的第五份祝福" style="left:67.2%;top:80.4%;width:9.6%;height:5.8%"></button>
-        <button class="gift-hotspot" type="button" id="gift-06" data-gift="5" aria-label="打开给六六的第六份祝福" style="left:37.3%;top:68.2%;width:9.4%;height:5.8%"></button>
+        <button class="gift-hotspot" type="button" id="gift-06" data-gift="5" aria-label="打开给六六的第六份祝福" style="left:calc(42.04% - 21px);top:calc(76.67% - 21px);width:42px;height:42px"></button>
       </div>
 
       <div class="tree-controls" role="group" aria-label="圣诞树缩放">
@@ -3364,6 +3364,38 @@
           progress
         );
       }
+
+      // The sixth present sits close to the second one. On small screens their
+      // minimum touch targets overlap, so route overlapping taps to the
+      // nearest drawn present instead of whichever transparent button is on top.
+      art.addEventListener("click", (event) => {
+        const target = event.target instanceof Element
+          ? event.target.closest(".gift-hotspot")
+          : null;
+        if (!target || event.detail === 0) return;
+
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = (event.clientX - rect.left) / rect.width * ART.w;
+        const y = (event.clientY - rect.top) / rect.height * ART.h;
+        let nearestIndex = -1;
+        let nearestDistance = Infinity;
+        gifts.forEach((gift, index) => {
+          const dx = x - (gift.x + gift.w / 2);
+          const dy = y - (gift.y + gift.h / 2);
+          const distance = dx * dx + dy * dy;
+          if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestIndex = index;
+          }
+        });
+
+        const targetIndex = Number(target.dataset.gift);
+        if (nearestIndex === targetIndex || (nearestIndex !== 5 && targetIndex !== 5)) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        openGift(nearestIndex, giftButtons[nearestIndex]);
+      }, true);
 
       giftButtons.forEach((button) => {
         button.addEventListener("pointerdown", (event) => event.stopPropagation());
