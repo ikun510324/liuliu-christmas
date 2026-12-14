@@ -14,14 +14,14 @@
   currentButton.replaceWith(button);
 
   const melodyGroups = [
-    ["D5", "G4", "G4", "A4", "G4", "F#4", "E4", "E4", "E4"],
-    ["A4", "A4", "B4", "A4", "G4", "F#4", "D5", "D5"],
-    ["B4", "B4", "C5", "B4", "A4", "G4", "E4", "D5", "D5"],
-    ["E4", "A4", "F#4", "G4", "D5"],
-    ["G4", "G4", "G4", "F#4", "F#4"],
-    ["G4", "F#4", "E4", "D5", "A4"],
-    ["B4", "A4", "A4", "G4", "G4", "D5", "D5", "D5"],
-    ["E4", "A4", "F#4", "G4"]
+    ["D4", "G4", "G4", "A4", "G4", "F#4", "E4", "E4"],
+    ["E4", "A4", "A4", "B4", "A4", "G4", "F#4", "D4"],
+    ["F#4", "B4", "B4", "C5", "B4", "A4", "G4", "E4"],
+    ["D4", "D4", "E4", "A4", "F#4", "G4"],
+    ["D4", "G4", "G4", "A4", "G4", "F#4", "E4", "E4"],
+    ["E4", "A4", "A4", "B4", "A4", "G4", "F#4", "D4"],
+    ["F#4", "B4", "B4", "C5", "B4", "A4", "G4", "E4"],
+    ["D4", "D4", "E4", "A4", "F#4", "G4"]
   ];
   const frequencies = {
     C3: 130.81, D3: 146.83, E3: 164.81,
@@ -31,14 +31,14 @@
     C5: 523.25, D5: 587.33, E5: 659.25,
     G5: 783.99
   };
-  const bassRoots = ["G3", "D3", "G3", "C3", "G3", "E3", "G3", "C3"];
+  const bassRoots = ["G3", "D3", "G3", "D3", "G3", "D3", "G3", "D3"];
   const melody = [];
   const bassTrack = [];
   let cursor = 0;
   melodyGroups.forEach((group, groupIndex) => {
     const start = cursor;
     group.forEach((note, noteIndex) => {
-      const duration = noteIndex === group.length - 1 ? .82 : .4;
+      const duration = noteIndex === group.length - 1 ? .76 : .41;
       melody.push({ note, at: cursor, duration });
       cursor += duration;
     });
@@ -191,7 +191,7 @@
     tick();
   }
 
-  async function startMediaFallback() {
+  async function startMediaRecording(request) {
     if (!mediaAudio) {
       mediaAudio = new Audio();
       mediaAudio.preload = "none";
@@ -200,11 +200,27 @@
       mediaAudio.setAttribute("webkit-playsinline", "");
     }
     for (const source of mediaSources) {
+      if (request !== generation || document.hidden) return false;
       mediaAudio.src = source;
       mediaAudio.volume = volume;
       mediaAudio.load();
+      let sourceTimer = 0;
       try {
-        await mediaAudio.play();
+        const didStart = await Promise.race([
+          mediaAudio.play().then(() => true, () => false),
+          new Promise(resolve => {
+            sourceTimer = window.setTimeout(() => resolve(false), 3000);
+          })
+        ]);
+        window.clearTimeout(sourceTimer);
+        if (!didStart) {
+          mediaAudio.pause();
+          continue;
+        }
+        if (request !== generation || document.hidden) {
+          mediaAudio.pause();
+          return false;
+        }
         if (!mediaAudio.paused && mediaAudio.readyState >= 2) {
           mode = "media";
           setButtonState(true, "正在演奏", volume === 0
@@ -213,6 +229,8 @@
           return true;
         }
       } catch {
+        window.clearTimeout(sourceTimer);
+        mediaAudio.pause();
         // Try the second encoding before showing a retry state.
       }
     }
@@ -220,21 +238,41 @@
   }
 
   async function startMusic() {
-    if (mode === "synth" || playbackPending || document.hidden) return;
+    if (mode !== "idle" || playbackPending || document.hidden) return;
     playbackPending = true;
     window.clearTimeout(closeTimer);
-    if (!ensureContext()) {
-      const started = await startMediaFallback();
-      playbackPending = false;
-      if (!started) setButtonState(false, "点击重试", "当前浏览器暂时无法播放音乐，请检查网络和媒体音量后重试。");
-      return;
+    const request = ++generation;
+    setButtonState(false, "正在加载", "正在连接圣诞音乐…");
+    const hasContext = ensureContext();
+    let resumePromise = null;
+    if (hasContext) {
+      try {
+        resumePromise = audioContext.state === "running"
+          ? Promise.resolve(true)
+          : audioContext.resume().then(() => audioContext.state === "running", () => false);
+      } catch {
+        resumePromise = Promise.resolve(false);
+      }
     }
 
-    const request = ++generation;
     try {
-      if (audioContext.state !== "running") await audioContext.resume();
       if (request !== generation) return;
-      if (audioContext.state !== "running") throw new Error("Audio context did not start");
+      const recordingStarted = await startMediaRecording(request);
+      if (request !== generation) return;
+      if (document.hidden) {
+        if (audioContext && audioContext.state === "running") audioContext.suspend().catch(() => {});
+        setButtonState(false, "切回页面后轻触继续", "音乐暂时停下了，切回页面后轻触即可继续。");
+        return;
+      }
+      if (recordingStarted) {
+        if (resumePromise) await resumePromise;
+        if (audioContext && audioContext.state === "running") audioContext.suspend().catch(() => {});
+        return;
+      }
+      if (!hasContext || !await resumePromise || audioContext.state !== "running") {
+        setButtonState(false, "点击重试", "录音暂不可用，请检查网络和媒体音量后再轻触重试。");
+        return;
+      }
 
       mode = "synth";
       const now = audioContext.currentTime;
@@ -244,7 +282,7 @@
       scheduleLoop(now + .08);
       setButtonState(true, "正在演奏", volume === 0
         ? "音乐已启动，但音量为 0%；调高音量即可听到声音。"
-        : "音乐正在播放 · 轻触按钮可暂停。");
+        : "录音暂不可用，正在播放按原曲旋律制作的简化版。轻触按钮可暂停。");
     } catch {
       if (request === generation) {
         mode = "idle";
