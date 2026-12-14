@@ -9,10 +9,6 @@
 .sound-toggle.is-on { color: var(--gold-pale); border-color: rgba(243, 204, 125, .52); background: rgba(243, 204, 125, .07); }
 .replay { color: rgba(255, 249, 231, .72); }
 .music-status { min-height: 1.35em; margin: 6px 0 0; color: rgba(248, 243, 233, .62); font-size: 10px; letter-spacing: .06em; }
-.music-credit { margin: 3px 0 0; color: rgba(248, 243, 233, .4); font-size: 9px; letter-spacing: .03em; }
-.music-credit a { color: inherit; text-decoration: underline; text-decoration-color: rgba(216, 184, 120, .4); text-underline-offset: 2px; }
-.music-credit a:hover,
-.music-credit a:focus-visible { color: #f2d88f; }
 .gift-progress { display: flex; align-items: center; justify-content: center; gap: 10px; width: min(270px, 76vw); margin: 13px auto 0; color: rgba(248, 243, 233, .72); font-size: 11px; letter-spacing: .08em; }
 .gift-progress-label { white-space: nowrap; }
 .gift-progress-track { display: block; width: clamp(74px, 11vw, 112px); height: 3px; overflow: hidden; border-radius: 99px; background: rgba(248, 243, 233, .18); }
