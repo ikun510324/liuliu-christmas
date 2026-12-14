@@ -41,6 +41,7 @@
   const finaleTrigger = document.getElementById("finale-trigger");
   const envelope = document.getElementById("final-envelope");
   const finalMessage = document.getElementById("final-message");
+  const finalMessageSlot = document.getElementById("final-message-slot");
   let finaleShown = false;
   let finaleTimer = 0;
 
@@ -115,15 +116,16 @@
 
   if (allGiftsOpened() && finaleTrigger) finaleTrigger.hidden = false;
 
-  if (envelope && finalMessage) {
+  if (envelope && finalMessage && finalMessageSlot) {
     envelope.addEventListener("click", () => {
       if (envelope.getAttribute("aria-expanded") === "true") return;
       envelope.setAttribute("aria-expanded", "true");
       envelope.classList.add("is-open");
       window.setTimeout(() => {
-        finalMessage.hidden = false;
-        finalMessage.classList.add("is-visible");
-      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 680);
+        finalMessageSlot.setAttribute("aria-hidden", "false");
+        finalMessageSlot.classList.add("is-visible");
+        window.requestAnimationFrame(() => finalMessage.classList.add("is-visible"));
+      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 560);
       document.dispatchEvent(new CustomEvent("christmas:finale-open"));
     });
   }
