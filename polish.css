@@ -62,74 +62,8 @@
 .music-volume-value { min-width: 30px; color: rgba(248, 243, 233, .6); font-size: 9px; }
 .sound-toggle { background: rgba(7, 20, 38, .42); }
 .tree-stage { background: radial-gradient(ellipse at 50% 53%, rgba(76, 117, 165, .075), transparent 58%); }
-.tree-art { scale: var(--tree-zoom, 1); transform-origin: 50% 50%; }
-.tree-controls {
-  position: absolute;
-  z-index: 18;
-  top: 48%;
-  right: max(14px, 2.2vw);
-  display: grid;
-  gap: 7px;
-  justify-items: center;
-  padding: 8px 6px;
-  color: rgba(248, 243, 233, .8);
-  border: 1px solid rgba(216, 184, 120, .18);
-  border-radius: 999px;
-  background: rgba(7, 20, 38, .58);
-  transform: translateY(-50%);
-}
-.tree-controls button {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  place-items: center;
-  color: #f8f3e9;
-  border: 1px solid rgba(216, 184, 120, .26);
-  border-radius: 50%;
-  background: rgba(16, 39, 68, .82);
-  font-size: 19px;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.tree-controls button:hover,
-.tree-controls button:focus-visible { color: #fff0b8; border-color: #d8b878; outline: 2px solid rgba(216, 184, 120, .38); outline-offset: 2px; }
-.tree-controls output { min-width: 38px; text-align: center; font-size: 9px; letter-spacing: .05em; }
-.snow-toggle { position: absolute; z-index: 18; top: 84px; right: max(14px, 2.2vw); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; color: rgba(248, 243, 233, .82); border: 1px solid rgba(216, 184, 120, .2); border-radius: 999px; background: rgba(7, 20, 38, .64); font-size: 10px; letter-spacing: .06em; cursor: pointer; touch-action: manipulation; }
-.snow-toggle > span:first-child { color: #f2d88f; font-size: 14px; }
-.snow-toggle:hover,
-.snow-toggle:focus-visible { color: #fff0b8; border-color: rgba(216, 184, 120, .58); outline: 2px solid rgba(216, 184, 120, .3); outline-offset: 2px; }
-.snow-toggle[aria-pressed="false"] { color: rgba(248, 243, 233, .56); }
-.wish-stars { position: absolute; z-index: 7; inset: 0; pointer-events: none; }
-.wish-star {
-  position: absolute;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  place-items: center;
-  color: #d8b878;
-  border: 1px solid rgba(216, 184, 120, .25);
-  border-radius: 50%;
-  background: rgba(7, 20, 38, .42);
-  box-shadow: 0 0 20px rgba(216, 184, 120, .1);
-  font-size: 16px;
-  cursor: pointer;
-  pointer-events: auto;
-  transition: color .25s ease, background .25s ease, box-shadow .25s ease, transform .25s ease;
-  touch-action: manipulation;
-}
-.wish-star:nth-child(1) { top: 15%; left: 12%; }
-.wish-star:nth-child(2) { top: 30%; left: 72%; }
-.wish-star:nth-child(3) { top: 49%; left: 5%; }
-.wish-star:nth-child(4) { top: 66%; left: 77%; }
-.wish-star:nth-child(5) { top: 85%; left: 13%; }
-.wish-star:hover,
-.wish-star:focus-visible,
-.wish-star.is-active { color: #fff0b8; background: rgba(16, 39, 68, .88); box-shadow: 0 0 24px rgba(216, 184, 120, .36); outline: 2px solid rgba(216, 184, 120, .36); outline-offset: 3px; }
-.wish-star.is-active { animation: wishSpark .55s ease-out; }
+.tree-art { transform-origin: 50% 50%; }
 .gift-close { width: 44px; height: 44px; }
-@keyframes wishSpark { 50% { transform: scale(1.18) rotate(12deg); } }
 .gift-dialog,
 .finale-dialog { box-sizing: border-box; max-height: 88vh; max-height: min(88dvh, 760px); overflow: auto; overscroll-behavior: contain; }
 .gift-card,
@@ -214,21 +148,11 @@
   .hero-meta { font-size: 8.5px; letter-spacing: .08em; }
   .hero-meta span { padding: 0 6px; }
   .gift-progress { width: min(280px, 82vw); margin-top: 11px; font-size: 11px; }
-  .tree-controls { top: 12px; right: 12px; grid-auto-flow: column; gap: 3px; padding: 4px; transform: none; }
-  .tree-controls button { width: 44px; height: 44px; }
-  .tree-controls output { min-width: 34px; font-size: 10px; }
-  .snow-toggle { top: 12px; right: auto; left: 12px; gap: 6px; min-height: 44px; padding: 0 10px; font-size: 10px; }
-  .wish-star { width: 44px; height: 44px; }
-  .wish-star:nth-child(2) { left: 72%; }
-  .wish-star:nth-child(3) { left: 2%; }
-  .wish-star:nth-child(4) { left: 77%; }
-  .wish-star:nth-child(5) { top: 86%; left: 8%; }
   .finale-card { padding: 42px 24px 30px; }
   .final-message { font-size: 12px; }
   .letter-actions button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wish-star.is-active { animation: none; }
   .final-flourish { animation: none !important; }
   .envelope,
   .envelope-letter,
