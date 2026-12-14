@@ -126,6 +126,25 @@
     if (letterClose) letterClose.addEventListener("click", foldLetter);
   }
 
+  document.addEventListener("christmas:replay", () => {
+    finaleShown = false;
+    window.clearTimeout(finaleTimer);
+    window.clearTimeout(letterRevealTimer);
+    if (giftDialog.open) giftDialog.close();
+    if (finaleDialog.open) finaleDialog.close();
+    if (finaleTrigger) finaleTrigger.hidden = true;
+    document.body.classList.remove("finale-ready");
+    if (envelope) {
+      envelope.setAttribute("aria-expanded", "false");
+      envelope.classList.remove("is-open");
+    }
+    if (finalMessageSlot) {
+      finalMessageSlot.setAttribute("aria-hidden", "true");
+      finalMessageSlot.classList.remove("is-visible");
+    }
+    if (finalMessage) finalMessage.classList.remove("is-visible");
+  });
+
   const art = document.getElementById("tree-art");
   if (art && window.CSS && CSS.supports("scale", "1")) {
     let zoom = 1;
@@ -136,6 +155,8 @@
     }
     art.addEventListener("wheel", (event) => {
       if (Math.abs(event.deltaY) < 1) return;
+      const pageScrollable = document.documentElement.scrollHeight > window.innerHeight + 2;
+      if (pageScrollable && !(event.ctrlKey || event.metaKey)) return;
       event.preventDefault();
       setZoom(zoom + (event.deltaY < 0 ? .04 : -.04));
     }, { passive: false });

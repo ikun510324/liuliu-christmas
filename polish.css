@@ -1,3 +1,19 @@
+/* Self-hosted typefaces keep the title and letter-spaced caps consistent across devices. */
+@font-face {
+  font-family: "Liuliu Serif";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("assets/fonts/liuliu-serif.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Liuliu Display";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("assets/fonts/liuliu-display.woff2") format("woff2");
+}
+
 /* Finishing touches: clearer copy, warmer controls, and a mobile scroll cue. */
 .topbar { color: rgba(255, 249, 231, .57); }
 .brand-star { border-color: rgba(243, 204, 125, .5); box-shadow: 0 0 16px rgba(243, 204, 125, .08); }
@@ -20,7 +36,7 @@
 @media (max-width: 600px) {
   .subcopy { color: rgba(235, 242, 228, .78); font-size: 12px; letter-spacing: .12em; line-height: 1.95; }
   .hero-meta { font-size: 6.7px; letter-spacing: .14em; }
-  .hero-copy::after { display: block; margin: 17px auto 0; color: rgba(245, 217, 142, .58); content: "↓  继续向下，遇见圣诞树  ↓"; font-family: "Bodoni 72", Didot, "Times New Roman", serif; font-size: 8px; letter-spacing: .2em; opacity: 0; animation: softIn 1s 4.2s var(--ease) forwards; }
+  .hero-copy::after { display: block; margin: 17px auto 0; color: rgba(245, 217, 142, .62); content: "↓  继续向下，看看整棵圣诞树  ↓"; font-family: "Liuliu Display", "Liuliu Serif", "Bodoni 72", Didot, "Times New Roman", serif; font-size: 8px; letter-spacing: .2em; opacity: 0; animation: softIn 1s 4.2s var(--ease) forwards; }
    .tree-stage { height: min(62svh, 570px); }
 }
 
@@ -168,3 +184,180 @@
 .page-hidden *,
 .page-hidden *::before,
 .page-hidden *::after { animation-play-state: paused !important; }
+
+/* --------------------------------------------------------------------------
+   Hanging gifts, intro controls, and cross-device polish
+   -------------------------------------------------------------------------- */
+[hidden] { display: none !important; }
+
+.topbar { color: rgba(255, 249, 231, .66); font-size: 9.5px; }
+.topbar-note { color: rgba(255, 249, 231, .66); }
+
+.skip-intro {
+  position: absolute;
+  top: 50%;
+  right: clamp(28px, 5vw, 78px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px;
+  color: #fff0b8;
+  border: 1px solid rgba(243, 204, 125, .44);
+  border-radius: 999px;
+  background: rgba(7, 20, 38, .58);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+  font-family: "Liuliu Display", "Liuliu Serif", "Bodoni 72", Didot, "Times New Roman", serif;
+  font-size: 9px;
+  letter-spacing: .18em;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  transform: translateY(-50%);
+  touch-action: manipulation;
+  backdrop-filter: blur(10px);
+  transition: color .3s ease, border-color .3s ease, background .3s ease;
+}
+.skip-intro::before {
+  position: absolute;
+  inset: -6px;
+  content: "";
+}
+.skip-intro span { color: var(--gold); font-size: 11px; letter-spacing: 0; }
+.skip-intro:hover,
+.skip-intro:focus-visible {
+  color: #fffbe8;
+  border-color: rgba(243, 204, 125, .78);
+  background: rgba(243, 204, 125, .1);
+}
+.skip-intro:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.hero-meta { color: rgba(244, 242, 224, .58); font-size: 8px; letter-spacing: .18em; }
+.hero-meta b { color: rgba(243, 204, 125, .82); }
+.sound-toggle,
+.replay { color: rgba(255, 249, 231, .79); font-size: 10px; }
+.sound-toggle,
+.replay { min-height: 44px; }
+.music-status { color: rgba(248, 243, 233, .72); font-size: 10.5px; }
+.gift-progress { color: rgba(248, 243, 233, .83); font-size: 11.5px; }
+
+.gift-hint {
+  max-width: min(330px, 86vw);
+  margin: 8px auto 0;
+  color: rgba(245, 226, 181, .82);
+  font-size: 10.5px;
+  line-height: 1.65;
+  letter-spacing: .1em;
+  text-align: center;
+  text-wrap: pretty;
+}
+.gift-hint::before {
+  margin-right: 7px;
+  color: var(--gold);
+  content: "✦";
+  font-size: .82em;
+  text-shadow: 0 0 10px rgba(243, 204, 125, .7);
+}
+
+.view-hint { color: rgba(255, 249, 231, .46); font-size: 9px; }
+.status-row { color: rgba(235, 240, 222, .58); font-size: 9px; }
+
+.gift-hotspot {
+  top: 50%;
+  left: 50%;
+  min-width: 44px;
+  min-height: 44px;
+  transform: translate(-50%, -50%);
+  touch-action: manipulation;
+  transition: opacity .6s ease;
+}
+.gift-hotspot::after { padding: 6px 10px; font-size: 9px; }
+
+.letter-slot { max-width: min(398px, 100%); }
+.final-message {
+  font-size: 13.5px;
+  line-height: 2.04;
+  letter-spacing: .06em;
+  text-wrap: pretty;
+}
+.final-message p { text-wrap: pretty; }
+.no-break { white-space: nowrap; }
+.gift-dialog-message { text-wrap: pretty; }
+
+/* Keep the full desktop/laptop composition inside one viewport. */
+@media (max-width: 1080px) {
+  .scene { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 1081px) {
+  .hero-copy { padding-top: 92px; padding-bottom: 56px; }
+  .tree-stage { padding: 28px 5vw 20px 2vw; }
+  .tree-art {
+    width: min(51vw, 710px, calc((100svh - 82px) * .844444));
+    max-height: calc(100svh - 82px);
+  }
+}
+
+@media (max-height: 720px) and (min-width: 1081px) {
+  .hero-copy { padding-top: 64px; padding-bottom: 24px; }
+  .tree-stage {
+    min-height: 0;
+    height: 100svh;
+    padding-top: 16px;
+    padding-bottom: 12px;
+  }
+  .tree-art {
+    width: min(48vw, 610px, calc((100svh - 72px) * .844444));
+    max-height: calc(100svh - 72px);
+  }
+}
+
+/* Tablets: keep the stacked title + tree composition compact enough to fit. */
+@media (min-width: 601px) and (max-width: 1080px) {
+  .hero-copy { padding: 80px 26px 6px; }
+  .eyebrow { margin-bottom: 11px; }
+  h1 { font-size: clamp(45px, 7.2vw, 62px); }
+  .title-flourish { margin-top: 13px; }
+  .subcopy { margin-top: 12px; font-size: 11.5px; line-height: 1.85; }
+  .hero-actions { margin-top: 12px; }
+  .music-status { margin-top: 5px; }
+  .hero-meta { margin-top: 14px; font-size: 8px; letter-spacing: .14em; }
+  .gift-progress { margin-top: 10px; }
+  .gift-hint { margin-top: 7px; font-size: 10px; }
+  .tree-stage {
+    height: 54svh;
+    padding: 0 0 1vh;
+  }
+  .tree-art {
+    width: min(68vw, 560px, calc((54svh - 28px) * .844444));
+    max-height: calc(54svh - 28px);
+  }
+  .stage-readout { bottom: 3%; }
+}
+
+@media (max-width: 600px) {
+  .topbar { font-size: 9px; }
+  .skip-intro {
+    right: 20px;
+    min-height: 32px;
+    padding: 0 11px;
+    font-size: 8px;
+    letter-spacing: .14em;
+  }
+  .skip-intro span { font-size: 10px; }
+  .hero-meta { display: none; }
+  .hero-actions { gap: 6px; }
+  .sound-toggle { min-width: 90px; padding: 6px 10px 6px 6px; letter-spacing: .1em; }
+  .sound-orb { width: 24px; height: 24px; }
+  .volume-control { gap: 4px; padding: 0 6px; }
+  .music-volume { width: 52px; }
+  .music-volume-value { min-width: 24px; font-size: 8px; }
+  .replay { gap: 6px; padding: 8px 8px; letter-spacing: .08em; }
+  .replay::before { font-size: 13px; }
+  .sound-toggle,
+  .replay { font-size: 9.5px; }
+  .gift-progress { font-size: 11px; }
+  .gift-hint { margin-top: 7px; font-size: 10px; letter-spacing: .08em; }
+  .status-row { font-size: 8px; }
+  .final-message { font-size: 12.5px; line-height: 2; letter-spacing: .05em; }
+}
