@@ -3,16 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#031410">
+  <meta name="theme-color" content="#071426">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>六六圣诞节快乐</title>
   <style>
     :root {
-      --night: #031410;
+      --night: #071426;
       --cream: #fff9e9;
-      --mist: #d8e9d5;
+      --mist: #d9e3ef;
       --gold: #f3cc7d;
       --gold-pale: #fff0b8;
-      --emerald: #54b98b;
+      --emerald: #6da98e;
       --berry: #ed5a61;
       --ease: cubic-bezier(.16, 1, .3, 1);
     }
@@ -35,11 +36,11 @@
       overflow-x: hidden;
       color: var(--cream);
       background:
-        radial-gradient(ellipse at 78% 41%, rgba(43, 132, 91, .29), transparent 31%),
-        radial-gradient(circle at 73% 35%, rgba(204, 133, 64, .09), transparent 24%),
-        radial-gradient(ellipse at 67% 72%, rgba(170, 111, 47, .11), transparent 37%),
-        radial-gradient(ellipse at 5% 15%, rgba(25, 74, 67, .18), transparent 28%),
-        linear-gradient(142deg, #071c17 0%, #03130f 48%, #010806 100%);
+        radial-gradient(ellipse at 77% 39%, rgba(46, 91, 139, .24), transparent 34%),
+        radial-gradient(circle at 72% 35%, rgba(204, 164, 97, .095), transparent 25%),
+        radial-gradient(ellipse at 65% 73%, rgba(65, 92, 131, .13), transparent 39%),
+        radial-gradient(ellipse at 6% 14%, rgba(36, 69, 104, .22), transparent 30%),
+        linear-gradient(142deg, #0b1d34 0%, #071426 50%, #040b17 100%);
       font-family: "STSong", "Songti SC", "Noto Serif SC", Georgia, serif;
       -webkit-font-smoothing: antialiased;
     }
@@ -1978,7 +1979,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="polish.css?v=1">
+  <link rel="stylesheet" href="polish.css?v=6">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -2016,9 +2017,15 @@
       <div class="hero-actions">
         <button class="sound-toggle" type="button" aria-pressed="false" aria-label="播放 We Wish You a Merry Christmas 纯音乐">
           <span class="sound-orb" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="sound-label">圣诞音乐</span>
+          <span class="sound-label">轻触播放</span>
         </button>
+        <label class="volume-control">
+          <span aria-hidden="true">♫</span>
+          <input class="music-volume" id="music-volume" type="range" min="0" max="100" value="60" aria-label="音乐音量">
+          <output class="music-volume-value" for="music-volume">60%</output>
+        </label>
         <button class="replay" type="button" aria-label="重新播放圣诞树生长动画">再看一次</button>
+        <button class="finale-trigger" id="finale-trigger" type="button" hidden>开启最终信封</button>
       </div>
 
       <div class="hero-meta" aria-label="圣诞主题信息">
@@ -2053,6 +2060,14 @@
           <circle class="map-star" style="animation-delay:-.6s" cx="631" cy="468" r="1.1"/>
         </g>
       </svg>
+
+      <div class="wish-stars" role="group" aria-label="点击星星，收下一份星愿">
+        <button class="wish-star" type="button" data-wish="0" aria-label="查看第一颗星愿">✦</button>
+        <button class="wish-star" type="button" data-wish="1" aria-label="查看第二颗星愿">✦</button>
+        <button class="wish-star" type="button" data-wish="2" aria-label="查看第三颗星愿">✦</button>
+        <button class="wish-star" type="button" data-wish="3" aria-label="查看第四颗星愿">✦</button>
+        <button class="wish-star" type="button" data-wish="4" aria-label="查看第五颗星愿">✦</button>
+      </div>
 
       <div class="bubble-field" aria-hidden="true">
         <i class="glass-orb a"></i>
@@ -2097,13 +2112,19 @@
       </div>
 
       <div class="tree-art" id="tree-art">
-        <canvas id="tree-canvas" role="img" aria-label="上千个微光从地面汇聚，螺旋向上生长成圣诞树，彩色灯珠、水晶球饰、金色拱门与树顶烟花依次点亮，送上六六圣诞节快乐"></canvas>
-        <button class="gift-hotspot" type="button" data-gift="0" aria-label="打开给六六的第一份祝福" style="left:23.5%;top:79.5%;width:10%;height:6.2%"></button>
-        <button class="gift-hotspot" type="button" data-gift="1" aria-label="打开给六六的第二份祝福" style="left:31.2%;top:77.2%;width:12.2%;height:7.6%"></button>
-        <button class="gift-hotspot" type="button" data-gift="2" aria-label="打开给六六的第三份祝福" style="left:42.8%;top:78.6%;width:16%;height:8.6%"></button>
-        <button class="gift-hotspot" type="button" data-gift="3" aria-label="打开给六六的第四份祝福" style="left:58.2%;top:77.6%;width:13%;height:7.7%"></button>
-        <button class="gift-hotspot" type="button" data-gift="4" aria-label="打开给六六的第五份祝福" style="left:67.2%;top:80.4%;width:9.6%;height:5.8%"></button>
-        <button class="gift-hotspot" type="button" data-gift="5" aria-label="打开给六六的第六份祝福" style="left:37.3%;top:73.3%;width:9.4%;height:5.8%"></button>
+      <canvas id="tree-canvas" role="img" aria-label="上千个微光从地面汇聚，螺旋向上生长成圣诞树，彩色灯珠、水晶球饰、金色拱门与树顶烟花依次点亮，送上六六圣诞节快乐">这是一棵为六六点亮的圣诞树，六份祝福可以通过下方礼物按钮打开。</canvas>
+        <button class="gift-hotspot" type="button" id="gift-01" data-gift="0" aria-label="打开给六六的第一份祝福" style="left:23.5%;top:79.5%;width:10%;height:6.2%"></button>
+        <button class="gift-hotspot" type="button" id="gift-02" data-gift="1" aria-label="打开给六六的第二份祝福" style="left:31.2%;top:77.2%;width:12.2%;height:7.6%"></button>
+        <button class="gift-hotspot" type="button" id="gift-03" data-gift="2" aria-label="打开给六六的第三份祝福" style="left:42.8%;top:78.6%;width:16%;height:8.6%"></button>
+        <button class="gift-hotspot" type="button" id="gift-04" data-gift="3" aria-label="打开给六六的第四份祝福" style="left:58.2%;top:77.6%;width:13%;height:7.7%"></button>
+        <button class="gift-hotspot" type="button" id="gift-05" data-gift="4" aria-label="打开给六六的第五份祝福" style="left:67.2%;top:80.4%;width:9.6%;height:5.8%"></button>
+        <button class="gift-hotspot" type="button" id="gift-06" data-gift="5" aria-label="打开给六六的第六份祝福" style="left:37.3%;top:68.2%;width:9.4%;height:5.8%"></button>
+      </div>
+
+      <div class="tree-controls" role="group" aria-label="圣诞树缩放">
+        <button type="button" data-zoom="out" aria-label="缩小圣诞树">−</button>
+        <output id="tree-zoom-value">100%</output>
+        <button type="button" data-zoom="in" aria-label="放大圣诞树">+</button>
       </div>
 
       <div class="final-flourish" aria-hidden="true"></div>
@@ -2132,6 +2153,26 @@
     </div>
   </dialog>
 
+  <dialog class="finale-dialog" id="finale-dialog" aria-labelledby="finale-title">
+    <div class="finale-card">
+      <button class="gift-close finale-close" type="button" aria-label="关闭最终信封">×</button>
+      <p class="gift-dialog-kicker">A letter for Liuliu</p>
+      <h2 id="finale-title">最后一份星光</h2>
+      <div class="envelope-wrap">
+        <button class="envelope" id="final-envelope" type="button" aria-expanded="false" aria-controls="final-message">
+          <span class="envelope-flap" aria-hidden="true"></span>
+          <span class="envelope-seal" aria-hidden="true">✦</span>
+          <span class="envelope-hint">轻触，打开信笺</span>
+        </button>
+      </div>
+      <div class="final-message" id="final-message" hidden>
+        <p>亲爱的六六：</p>
+        <p>谢谢你把这一路的星光都收进心里。愿新的一年平安、自由，常有欢喜；愿你被爱照亮，也勇敢奔向自己喜欢的生活。</p>
+        <p>圣诞快乐。愿每个冬天，都有人为你点亮灯火。</p>
+      </div>
+    </div>
+  </dialog>
+
   <script>
     (() => {
       const TAU = Math.PI * 2;
@@ -2141,12 +2182,12 @@
       const sky = document.getElementById("sky");
       const skyCtx = sky.getContext("2d");
       const pointerLight = document.querySelector(".pointer-light");
-      const soundButton = document.querySelector(".sound-toggle");
       const replayButton = document.querySelector(".replay");
       const statusText = document.getElementById("stage-status");
       const percentText = document.getElementById("stage-percent");
       const progressBar = document.getElementById("stage-progress");
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let reduceMotion = motionQuery.matches;
       const lowPerformance = Boolean(
         navigator.connection?.saveData ||
         window.innerWidth < 760 ||
@@ -2157,36 +2198,52 @@
       document.documentElement.classList.toggle("low-performance", lowPerformance);
 
       const quality = {
-        particles: lowPerformance ? 860 : 1360,
-        branchLevels: lowPerformance ? 15 : 20,
+        particles: lowPerformance ? 640 : 1080,
+        branchLevels: lowPerformance ? 13 : 18,
         garlandSamples: lowPerformance ? 120 : 180,
-        ornaments: lowPerformance ? 28 : 40,
+        ornaments: lowPerformance ? 24 : 36,
         orbs: lowPerformance ? 20 : 28,
         crystalDrops: lowPerformance ? 22 : 32,
         constellation: lowPerformance ? 24 : 36,
-        foregroundSnow: lowPerformance ? 18 : 28,
-        treeDpr: lowPerformance ? 1.5 : 1.75,
-        skyDpr: lowPerformance ? 1 : 1.2,
-        treeFrameMs: lowPerformance ? 33 : 22,
-        skyFrameMs: lowPerformance ? 42 : 30
+        foregroundSnow: lowPerformance ? 14 : 22,
+        treeDpr: lowPerformance ? 1.2 : 1.5,
+        skyDpr: lowPerformance ? 1 : 1.1,
+        treeFrameMs: lowPerformance ? 40 : 30,
+        skyFrameMs: lowPerformance ? 42 : 33
       };
       const giftDialog = document.getElementById("gift-dialog");
       const giftDialogTitle = document.getElementById("gift-dialog-title");
       const giftDialogKicker = document.getElementById("gift-dialog-kicker");
       const giftDialogMessage = document.getElementById("gift-dialog-message");
       const giftDialogProgress = document.getElementById("gift-dialog-progress");
+      const giftDialogIcon = document.querySelector(".gift-dialog-icon");
       const giftClose = document.querySelector(".gift-close");
       const giftButtons = [...document.querySelectorAll(".gift-hotspot")];
       const openedGifts = new Set();
 
       const giftMessages = [
-        { title: "所行皆坦途", message: "愿六六所行皆坦途，所遇皆温柔，每一个认真许下的愿望都有回声。" },
-        { title: "好运常伴", message: "愿六六每天都有小小的惊喜，也有源源不断的好运，生活里永远藏着值得期待的下一颗糖。" },
-        { title: "如愿以偿", message: "愿所有期待都如期而至，所有努力都开花结果；想见的人会相见，想做的事会成功。" },
-        { title: "温柔且有力量", message: "愿六六被这个世界温柔以待，也有足够的勇气奔赴热爱，在喜欢的生活里闪闪发光。" },
-        { title: "健康快乐", message: "愿健康、快乐、自由和爱常伴六六左右。疲惫时有依靠，开心时有人分享，每一天都值得纪念。" },
-        { title: "永远闪闪发光", message: "愿六六眼里有光，心中有暖，脚下有路。无论走到哪里，都是自己人生里最明亮的那颗星。" }
+        { id: "gift-01", title: "所行皆坦途", message: "愿六六所行皆坦途，所遇皆温柔，每一个认真许下的愿望都有回声。" },
+        { id: "gift-02", title: "好运常伴", message: "愿六六每天都有小小的惊喜，也有源源不断的好运，生活里永远藏着值得期待的下一颗糖。" },
+        { id: "gift-03", title: "如愿以偿", message: "愿所有期待都如期而至，所有努力都开花结果；想见的人会相见，想做的事会成功。" },
+        { id: "gift-04", title: "温柔且有力量", message: "愿六六被这个世界温柔以待，也有足够的勇气奔赴热爱，在喜欢的生活里闪闪发光。" },
+        { id: "gift-05", title: "健康快乐", message: "愿健康、快乐、自由和爱常伴六六左右。疲惫时有依靠，开心时有人分享，每一天都值得纪念。" },
+        { id: "gift-06", title: "永远闪闪发光", message: "愿六六眼里有光，心中有暖，脚下有路。无论走到哪里，都是自己人生里最明亮的那颗星。" }
       ];
+      const GIFT_STORAGE_KEY = "liuliu-noel-opened-gifts-v1";
+      const knownGiftIds = new Set(giftMessages.map((gift) => gift.id));
+      try {
+        const saved = JSON.parse(localStorage.getItem(GIFT_STORAGE_KEY) || "[]");
+        if (Array.isArray(saved)) saved.forEach((id) => {
+          if (knownGiftIds.has(id)) openedGifts.add(id);
+        });
+      } catch {
+        // Disabled storage should not block gift interactions.
+      }
+      giftButtons.forEach((button) => {
+        const gift = giftMessages[Number(button.dataset.gift)];
+        if (gift && openedGifts.has(gift.id)) button.classList.add("is-opened");
+      });
+
 
       const ART = {
         w: 760,
@@ -3163,30 +3220,40 @@
       let dragStartX = 0;
       let dragStartY = 0;
       let dragMoved = false;
+      let manualControlUntil = 0;
+
+      let treeFrameRequest = 0;
+      let treeInView = !("IntersectionObserver" in window);
+      function queueTreeFrame() {
+        if (treeFrameRequest || document.hidden || !treeInView) return;
+        treeFrameRequest = requestAnimationFrame(renderTree);
+      }
 
       function renderTree(now) {
-        requestAnimationFrame(renderTree);
-        if (document.hidden) {
+        treeFrameRequest = 0;
+        if (document.hidden || !treeInView) {
           lastTreeFrame = now;
           return;
         }
-        if (now - lastTreePaint < quality.treeFrameMs) return;
-        lastTreePaint = now;
-        const elapsed = reduceMotion ? 7 : (now - treeStart) / 1000;
-        const delta = Math.min(Math.max((now - lastTreeFrame) / 1000, 0), .08);
-        lastTreeFrame = now;
-        const rotationRamp = easeInOut(clamp((elapsed - 4.9) / 1.8));
-        if (!reduceMotion) autoRotation += delta * .24 * rotationRamp;
-        idleRotation = Math.sin(elapsed * .18) * .075 * (1 - rotationRamp);
-        targetPointerRotation += (targetDragRotation - targetPointerRotation) * .075;
-        rotation = idleRotation + autoRotation + targetPointerRotation;
-        setArtTransform();
-        drawFireworks(elapsed);
-        drawTree(elapsed);
-        drawGifts(elapsed);
-        drawStar(elapsed);
-        drawBursts(elapsed);
-        updateReadout(elapsed);
+        if (now - lastTreePaint >= quality.treeFrameMs) {
+          lastTreePaint = now;
+          const elapsed = reduceMotion ? 7 : (now - treeStart) / 1000;
+          const delta = Math.min(Math.max((now - lastTreeFrame) / 1000, 0), .08);
+          lastTreeFrame = now;
+          const rotationRamp = easeInOut(clamp((elapsed - 4.9) / 1.8));
+          if (!reduceMotion && now >= manualControlUntil) autoRotation += delta * .24 * rotationRamp;
+          idleRotation = Math.sin(elapsed * .18) * .075 * (1 - rotationRamp);
+          targetPointerRotation += (targetDragRotation - targetPointerRotation) * .075;
+          rotation = idleRotation + autoRotation + targetPointerRotation;
+          setArtTransform();
+          drawFireworks(elapsed);
+          drawTree(elapsed);
+          drawGifts(elapsed);
+          drawStar(elapsed);
+          drawBursts(elapsed);
+          updateReadout(elapsed);
+        }
+        if (!reduceMotion || dragging || Math.abs(targetDragRotation - targetPointerRotation) > .01) queueTreeFrame();
       }
 
       let lastStatus = "";
@@ -3211,40 +3278,49 @@
         }
       }
 
+      let dragWidth = 1;
       art.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
         dragging = true;
         dragMoved = false;
         dragStartX = event.clientX;
         dragStartY = event.clientY;
+        dragWidth = Math.max(1, art.getBoundingClientRect().width);
+        manualControlUntil = performance.now() + 1800;
         art.setPointerCapture?.(event.pointerId);
+        queueTreeFrame();
       });
 
       art.addEventListener("pointermove", (event) => {
-        const rect = art.getBoundingClientRect();
-        if (dragging) {
-          const delta = (event.clientX - dragStartX) / Math.max(rect.width, 1);
-          if (Math.abs(event.clientX - dragStartX) > 3) dragMoved = true;
-          targetDragRotation = clamp(targetDragRotation + delta, -.74, .74);
-          dragStartX = event.clientX;
-        }
+        if (!dragging) return;
+        const delta = (event.clientX - dragStartX) / dragWidth;
+        if (Math.abs(event.clientX - dragStartX) > 3) dragMoved = true;
+        targetDragRotation = clamp(targetDragRotation + delta, -.74, .74);
+        dragStartX = event.clientX;
+        manualControlUntil = performance.now() + 1800;
+        queueTreeFrame();
       });
 
-      art.addEventListener("pointerup", (event) => {
+      function finishTreeDrag(event) {
         if (!dragging) return;
         dragging = false;
-        if (!dragMoved) {
+        manualControlUntil = performance.now() + 1800;
+        if (!dragMoved && !reduceMotion) {
           const rect = art.getBoundingClientRect();
-          const e = reduceMotion ? 7 : (performance.now() - treeStart) / 1000;
+          const elapsed = (performance.now() - treeStart) / 1000;
           bursts.push({
             x: (event.clientX - rect.left) / Math.max(rect.width, 1) * ART.w,
             y: (event.clientY - rect.top) / Math.max(rect.height, 1) * ART.h,
-            time: e,
+            time: elapsed,
             phase: random() * TAU
           });
         }
-      });
+        queueTreeFrame();
+      }
 
-      art.addEventListener("pointerleave", () => {
+      art.addEventListener("pointerup", finishTreeDrag);
+      art.addEventListener("pointercancel", finishTreeDrag);
+      art.addEventListener("lostpointercapture", () => {
         dragging = false;
       });
 
@@ -3256,26 +3332,41 @@
         window.location.reload();
       });
 
+      function showBlessing(title, kicker, message, progress, isWish = false) {
+        giftDialog.classList.toggle("is-wish", isWish);
+        giftDialogKicker.textContent = kicker;
+        giftDialogTitle.textContent = title;
+        giftDialogMessage.textContent = message;
+        giftDialogProgress.textContent = progress;
+        giftDialogIcon.textContent = isWish ? "✧" : "✦";
+        if (!giftDialog.open) giftDialog.showModal();
+      }
+
       function openGift(index, button) {
         const gift = giftMessages[index];
         if (!gift) return;
 
-        openedGifts.add(index);
+        openedGifts.add(gift.id);
         button.classList.add("is-opened");
-        giftDialogKicker.textContent = `给六六的第 ${String(index + 1).padStart(2, "0")} 份祝福`;
-        giftDialogTitle.textContent = gift.title;
-        giftDialogMessage.textContent = gift.message;
-        giftDialogProgress.textContent = openedGifts.size === giftMessages.length
-          ? "六六的 6 份祝福已全部收下 ✦"
-          : `已拆开 ${openedGifts.size} / ${giftMessages.length}`;
+        try {
+          localStorage.setItem(GIFT_STORAGE_KEY, JSON.stringify(Array.from(openedGifts)));
+        } catch {
+          // The current session remains usable when storage is unavailable.
+        }
 
-        if (!giftDialog.open) giftDialog.showModal();
+        const progress = openedGifts.size === giftMessages.length
+          ? "六六的 6 份祝福已全部收下 ✦"
+          : "已拆开 " + openedGifts.size + " / " + giftMessages.length;
+        showBlessing(
+          gift.title,
+          "给六六的第 " + String(index + 1).padStart(2, "0") + " 份祝福",
+          gift.message,
+          progress
+        );
       }
 
       giftButtons.forEach((button) => {
-        button.addEventListener("pointerdown", (event) => {
-          event.stopPropagation();
-        });
+        button.addEventListener("pointerdown", (event) => event.stopPropagation());
         button.addEventListener("click", (event) => {
           event.stopPropagation();
           openGift(Number(button.dataset.gift), button);
@@ -3289,7 +3380,7 @@
 
       window.setTimeout(() => {
         giftButtons.forEach((button) => button.classList.add("is-ready"));
-      }, reduceMotion ? 0 : 5150);
+      }, reduceMotion ? 0 : 3750);
 
       // Background: deep-space stars, drifting snow and a few fireflies.
       let skyW = 0;
@@ -3330,43 +3421,50 @@
         }));
       }
 
+      let skyFrameRequest = 0;
+      function queueSkyFrame() {
+        if (skyFrameRequest || document.hidden) return;
+        skyFrameRequest = requestAnimationFrame(renderSky);
+      }
+
       function renderSky(now) {
-        requestAnimationFrame(renderSky);
+        skyFrameRequest = 0;
         if (document.hidden) {
           lastSkyFrame = now;
           return;
         }
-        if (now - lastSkyPaint < quality.skyFrameMs) return;
-        lastSkyPaint = now;
-        const delta = Math.min(now - lastSkyFrame, 40);
-        lastSkyFrame = now;
-        const elapsed = (now - skyStart) / 1000;
-        skyCtx.clearRect(0, 0, skyW, skyH);
+        if (now - lastSkyPaint >= quality.skyFrameMs) {
+          lastSkyPaint = now;
+          const delta = Math.min(now - lastSkyFrame, 40);
+          lastSkyFrame = now;
+          const elapsed = (now - skyStart) / 1000;
+          skyCtx.clearRect(0, 0, skyW, skyH);
 
-        skyStars.forEach((star) => {
-          const shimmer = .5 + .5 * Math.sin(elapsed * star.speed + star.phase);
-          skyCtx.fillStyle = `rgba(255, 247, 216, ${star.alpha * (.32 + shimmer * .68)})`;
-          skyCtx.beginPath();
-          skyCtx.arc(star.x, star.y, star.radius, 0, TAU);
-          skyCtx.fill();
-        });
+          skyStars.forEach((star) => {
+            const shimmer = reduceMotion ? .5 : .5 + .5 * Math.sin(elapsed * star.speed + star.phase);
+            skyCtx.fillStyle = "rgba(255, 247, 216, " + star.alpha * (.32 + shimmer * .68) + ")";
+            skyCtx.beginPath();
+            skyCtx.arc(star.x, star.y, star.radius, 0, TAU);
+            skyCtx.fill();
+          });
 
-        snow.forEach((flake) => {
-          if (!reduceMotion) {
-            flake.y += flake.speed * delta * .055;
-            flake.phase += delta * .00045;
-          }
-          if (flake.y > skyH + 8) {
-            flake.y = -8;
-            flake.x = random() * skyW;
-          }
-          const x = flake.x + Math.sin(flake.phase) * flake.sway;
-          skyCtx.fillStyle = `rgba(253, 249, 231, ${flake.alpha})`;
-          skyCtx.beginPath();
-          skyCtx.arc(x, flake.y, flake.size, 0, TAU);
-          skyCtx.fill();
-        });
-
+          snow.forEach((flake) => {
+            if (!reduceMotion) {
+              flake.y += flake.speed * delta * .055;
+              flake.phase += delta * .00045;
+            }
+            if (!reduceMotion && flake.y > skyH + 8) {
+              flake.y = -8;
+              flake.x = random() * skyW;
+            }
+            const x = flake.x + Math.sin(flake.phase) * flake.sway;
+            skyCtx.fillStyle = "rgba(253, 249, 231, " + flake.alpha + ")";
+            skyCtx.beginPath();
+            skyCtx.arc(x, flake.y, flake.size, 0, TAU);
+            skyCtx.fill();
+          });
+        }
+        if (!reduceMotion) queueSkyFrame();
       }
 
       let lastSkyFrame = performance.now();
@@ -3374,209 +3472,76 @@
       resizeTreeCanvas();
       resizeSky();
       createForegroundSnow();
+
+      let resizeTimer = 0;
       window.addEventListener("resize", () => {
-        resizeTreeCanvas();
-        resizeSky();
-        createForegroundSnow();
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          resizeTreeCanvas();
+          resizeSky();
+          queueTreeFrame();
+          queueSkyFrame();
+        }, 120);
       }, { passive: true });
-      requestAnimationFrame(renderTree);
-      requestAnimationFrame(renderSky);
 
-      // A soft instrumental arrangement of the traditional carol
-      // "We Wish You a Merry Christmas". Audio begins after a direct click.
-      const frequencies = {
-        G3: 196.00, A3: 220.00, B3: 246.94,
-        C4: 261.63, D4: 293.66, E4: 329.63, "F#4": 369.99,
-        G4: 392.00, A4: 440.00, B4: 493.88,
-        C5: 523.25, D5: 587.33, E5: 659.25,
-        G5: 783.99, B5: 987.77, D6: 1174.66
-      };
-
-      const melodyGroups = [
-        ["D5", "G4", "G4", "A4", "G4", "F#4", "E4", "E4", "E4"],
-        ["A4", "A4", "B4", "A4", "G4", "F#4", "D5", "D5"],
-        ["B4", "B4", "C5", "B4", "A4", "G4", "E4", "D5", "D5"],
-        ["E4", "A4", "F#4", "G4", "D5"],
-        ["G4", "G4", "G4", "F#4", "F#4"],
-        ["G4", "F#4", "E4", "D5", "A4"],
-        ["B4", "A4", "A4", "G4", "G4", "D5", "D5", "D5"],
-        ["E4", "A4", "F#4", "G4"]
-      ];
-
-      const bassRoots = ["G3", "D3", "G3", "C3", "G3", "E3", "G3", "C3"];
-      const melody = [];
-      const chordTrack = [];
-      const phraseChimes = [];
-      let melodyCursor = 0;
-
-      melodyGroups.forEach((group, groupIndex) => {
-        const phraseStart = melodyCursor;
-        group.forEach((note, noteIndex) => {
-          const duration = noteIndex === group.length - 1 ? .82 : .4;
-          melody.push([note, duration]);
-          melodyCursor += duration;
-        });
-        const duration = melodyCursor - phraseStart;
-        chordTrack.push({ at: phraseStart, duration, notes: [bassRoots[groupIndex]] });
-        phraseChimes.push([phraseStart, groupIndex % 2 === 0 ? "G5" : "E5", .012]);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          document.documentElement.classList.add("page-hidden");
+          cancelAnimationFrame(treeFrameRequest);
+          cancelAnimationFrame(skyFrameRequest);
+          treeFrameRequest = 0;
+          skyFrameRequest = 0;
+          lastTreeFrame = performance.now();
+          lastSkyFrame = lastTreeFrame;
+          return;
+        }
+        document.documentElement.classList.remove("page-hidden");
+        lastTreeFrame = performance.now();
+        lastSkyFrame = lastTreeFrame;
+        queueTreeFrame();
+        queueSkyFrame();
       });
 
-      const loopDuration = melodyCursor + .35;
-      let audioContext = null;
-      let instrumentBus = null;
-      let reverbConvolver = null;
-      let musicTimer = null;
-      let musicGeneration = 0;
-      let audioReady = false;
-
-      function createReverbImpulse() {
-        const length = Math.floor(audioContext.sampleRate * 1.8);
-        const impulse = audioContext.createBuffer(2, length, audioContext.sampleRate);
-        for (let channel = 0; channel < impulse.numberOfChannels; channel++) {
-          const data = impulse.getChannelData(channel);
-          for (let i = 0; i < length; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.8);
-          }
-        }
-        return impulse;
-      }
-
-      function initializeInstrument() {
-        if (audioReady) return;
-        instrumentBus = audioContext.createGain();
-        instrumentBus.gain.value = .52;
-
-        const compressor = audioContext.createDynamicsCompressor();
-        compressor.threshold.value = -18;
-        compressor.knee.value = 18;
-        compressor.ratio.value = 4;
-        compressor.attack.value = .015;
-        compressor.release.value = .32;
-
-        reverbConvolver = audioContext.createConvolver();
-        reverbConvolver.buffer = createReverbImpulse();
-        const reverbLevel = audioContext.createGain();
-        reverbLevel.gain.value = .16;
-
-        instrumentBus.connect(compressor).connect(audioContext.destination);
-        instrumentBus.connect(reverbConvolver).connect(reverbLevel).connect(audioContext.destination);
-        audioReady = true;
-      }
-
-      function playInstrumentNote(noteName, when, duration, volume, pan = 0, warmth = "sine") {
-        const frequency = typeof noteName === "number" ? noteName : frequencies[noteName];
-        if (!frequency) return;
-
-        const fundamental = audioContext.createOscillator();
-        const overtone = audioContext.createOscillator();
-        const fundamentalGain = audioContext.createGain();
-        const overtoneGain = audioContext.createGain();
-        const panner = audioContext.createStereoPanner();
-
-        fundamental.type = warmth;
-        overtone.type = "sine";
-        fundamental.frequency.setValueAtTime(frequency, when);
-        overtone.frequency.setValueAtTime(frequency * 2.005, when);
-        panner.pan.value = pan;
-
-        fundamentalGain.gain.setValueAtTime(.0001, when);
-        fundamentalGain.gain.linearRampToValueAtTime(volume, when + .018);
-        fundamentalGain.gain.exponentialRampToValueAtTime(.0001, when + duration);
-
-        overtoneGain.gain.setValueAtTime(.0001, when);
-        overtoneGain.gain.linearRampToValueAtTime(volume * .16, when + .012);
-        overtoneGain.gain.exponentialRampToValueAtTime(.0001, when + duration * .58);
-
-        fundamental.connect(fundamentalGain).connect(panner);
-        overtone.connect(overtoneGain).connect(panner);
-        panner.connect(instrumentBus);
-        fundamental.start(when);
-        overtone.start(when);
-        fundamental.stop(when + duration + .08);
-        overtone.stop(when + duration * .62 + .08);
-      }
-
-      function playPhraseChime(noteName, when, volume) {
-        playInstrumentNote(noteName, when, 1.8, volume, -.2, "sine");
-        playInstrumentNote(noteName, when + .12, 1.2, volume * .45, .24, "sine");
-        playInstrumentNote("D6", when + .24, .9, volume * .3, .12, "sine");
-      }
-
-      function scheduleMusicLoop(startTime) {
-        if (!audioContext || !instrumentBus) return;
-        const generation = musicGeneration;
-
-        // Music-box melody with a quiet echo.
-        let cursor = startTime;
-        melody.forEach(([note, duration], index) => {
-          playInstrumentNote(note, cursor, duration + .12, .052, index % 2 ? .12 : -.12, "triangle");
-          if (index % 2 === 0) {
-            playInstrumentNote(note, cursor + .19, duration * .5, .009, index % 4 ? .22 : -.22, "sine");
-          }
-          cursor += duration;
-        });
-
-        // Warm chamber-style chords and a soft bass foundation.
-        chordTrack.forEach((chord) => {
-          chord.notes.forEach((note, index) => {
-            playInstrumentNote(note, startTime + chord.at + index * .025, chord.duration, .012, (index - 1) * .2, "sine");
-          });
-          const bassFrequency = frequencies[chord.notes[0]] / 2;
-          playInstrumentNote(bassFrequency, startTime + chord.at, chord.duration * .96, .022, 0, "triangle");
-        });
-
-        phraseChimes.forEach(([offset, note, volume]) => {
-          playPhraseChime(note, startTime + offset, volume);
-        });
-
-        const nextLoop = startTime + loopDuration;
-        const nextDelay = Math.max(180, (nextLoop - audioContext.currentTime - .45) * 1000);
-        musicTimer = window.setTimeout(() => {
-          if (generation === musicGeneration && soundButton.classList.contains("is-on")) {
-            scheduleMusicLoop(nextLoop);
-          }
-        }, nextDelay);
-      }
-
-      soundButton.addEventListener("click", async () => {
-        const shouldPlay = !soundButton.classList.contains("is-on");
-
-        if (shouldPlay) {
-          if (!audioContext) {
-            audioContext = new (window.AudioContext || window.webkitAudioContext)();
-          }
-          if (audioContext.state === "suspended") await audioContext.resume();
-          initializeInstrument();
-
-          clearTimeout(musicTimer);
-          musicGeneration++;
-          const now = audioContext.currentTime;
-          instrumentBus.gain.cancelScheduledValues(now);
-          instrumentBus.gain.setValueAtTime(Math.max(instrumentBus.gain.value, .0001), now);
-          instrumentBus.gain.linearRampToValueAtTime(.52, now + .35);
-          scheduleMusicLoop(now + .12);
-
-          soundButton.classList.add("is-on");
-          soundButton.setAttribute("aria-pressed", "true");
-          soundButton.setAttribute("aria-label", "关闭 We Wish You a Merry Christmas 纯音乐");
-          soundButton.querySelector(".sound-label").textContent = "正在演奏";
+      const onMotionChange = (event) => {
+        reduceMotion = event.matches;
+        if (reduceMotion) {
+          const snowfallLayer = document.getElementById("snowfall");
+          if (snowfallLayer) snowfallLayer.replaceChildren();
+          treeStart = performance.now() - 7000;
         } else {
-          clearTimeout(musicTimer);
-          musicTimer = null;
-          musicGeneration++;
-          const now = audioContext.currentTime;
-          instrumentBus.gain.cancelScheduledValues(now);
-          instrumentBus.gain.setValueAtTime(Math.max(instrumentBus.gain.value, .0001), now);
-          instrumentBus.gain.exponentialRampToValueAtTime(.0001, now + .28);
-
-          soundButton.classList.remove("is-on");
-          soundButton.setAttribute("aria-pressed", "false");
-          soundButton.setAttribute("aria-label", "播放 We Wish You a Merry Christmas 纯音乐");
-          soundButton.querySelector(".sound-label").textContent = "圣诞音乐";
+          treeStart = performance.now();
+          createForegroundSnow();
         }
+        queueTreeFrame();
+        queueSkyFrame();
+      };
+      if (motionQuery.addEventListener) motionQuery.addEventListener("change", onMotionChange);
+      else if (motionQuery.addListener) motionQuery.addListener(onMotionChange);
+
+      window.addEventListener("christmas:user-control", () => {
+        manualControlUntil = performance.now() + 1800;
       });
+
+      if ("IntersectionObserver" in window) {
+        const treeObserver = new IntersectionObserver((entries) => {
+          treeInView = entries[0].isIntersecting;
+          if (treeInView) {
+            lastTreeFrame = performance.now();
+            queueTreeFrame();
+          } else {
+            cancelAnimationFrame(treeFrameRequest);
+            treeFrameRequest = 0;
+          }
+        }, { rootMargin: "120px" });
+        treeObserver.observe(document.querySelector(".tree-stage"));
+      }
+
+      queueTreeFrame();
+      queueSkyFrame();
+
     })();
   </script>
-  <script src="carol.js?v=4"></script>
+  <script src="experience.js?v=2"></script>
+  <script src="carol.js?v=8"></script>
 </body>
 </html>
