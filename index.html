@@ -2069,14 +2069,6 @@
         </g>
       </svg>
 
-      <div class="wish-stars" role="group" aria-label="点击星星，收下一份星愿">
-        <button class="wish-star" type="button" data-wish="0" aria-label="查看第一颗星愿">✦</button>
-        <button class="wish-star" type="button" data-wish="1" aria-label="查看第二颗星愿">✦</button>
-        <button class="wish-star" type="button" data-wish="2" aria-label="查看第三颗星愿">✦</button>
-        <button class="wish-star" type="button" data-wish="3" aria-label="查看第四颗星愿">✦</button>
-        <button class="wish-star" type="button" data-wish="4" aria-label="查看第五颗星愿">✦</button>
-      </div>
-
       <div class="bubble-field" aria-hidden="true">
         <i class="glass-orb a"></i>
         <i class="glass-orb b"></i>
@@ -2129,21 +2121,12 @@
         <button class="gift-hotspot" type="button" id="gift-06" data-gift="5" aria-label="打开给六六的第六份祝福" style="left:calc(42.04% - 21px);top:calc(76.67% - 21px);width:42px;height:42px"></button>
       </div>
 
-      <div class="tree-controls" role="group" aria-label="圣诞树缩放">
-        <button type="button" data-zoom="out" aria-label="缩小圣诞树">−</button>
-        <output id="tree-zoom-value">100%</output>
-        <button type="button" data-zoom="in" aria-label="放大圣诞树">+</button>
-      </div>
-      <button class="snow-toggle" id="snow-toggle" type="button" aria-pressed="true" aria-label="关闭雪花效果">
-        <span aria-hidden="true">❄</span><span id="snow-toggle-label">雪花 · 轻量</span>
-      </button>
-
       <div class="final-flourish" aria-hidden="true"></div>
       <div class="view-hint" aria-hidden="true">拖动树身 · 环绕观看</div>
 
       <div class="stage-readout" aria-live="polite">
         <div class="status-row">
-          <span><i class="status-dot"></i><span id="stage-status">一颗星愿正在苏醒</span></span>
+          <span><i class="status-dot"></i><span id="stage-status">圣诞树星光正在点亮</span></span>
           <span id="stage-percent">00</span>
         </div>
         <div class="progress-track"><span class="progress-fill" id="stage-progress"></span></div>
@@ -2229,23 +2212,6 @@
         treeFrameMs: lowPerformance ? 40 : 30,
         skyFrameMs: lowPerformance ? 42 : 33
       };
-      const snowToggle = document.getElementById("snow-toggle");
-      const snowToggleLabel = document.getElementById("snow-toggle-label");
-      const SNOW_STORAGE_KEY = "liuliu-noel-snow-mode-v1";
-      let snowMode = "light";
-      try {
-        const savedSnowMode = localStorage.getItem(SNOW_STORAGE_KEY);
-        if (savedSnowMode === "light" || savedSnowMode === "off") snowMode = savedSnowMode;
-      } catch {
-        // The snow control remains available when storage is disabled.
-      }
-      function updateSnowToggle() {
-        if (!snowToggle) return;
-        const enabled = snowMode === "light";
-        snowToggle.setAttribute("aria-pressed", String(enabled));
-        snowToggle.setAttribute("aria-label", enabled ? "关闭雪花效果" : "开启轻量雪花效果");
-        if (snowToggleLabel) snowToggleLabel.textContent = enabled ? "雪花 · 轻量" : "雪花 · 关闭";
-      }
       const giftDialog = document.getElementById("gift-dialog");
       const giftDialogTitle = document.getElementById("gift-dialog-title");
       const giftDialogKicker = document.getElementById("gift-dialog-kicker");
@@ -2327,7 +2293,7 @@
         const layer = document.getElementById("snowfall");
         if (!layer) return;
         layer.replaceChildren();
-        if (reduceMotion || snowMode === "off") return;
+        if (reduceMotion) return;
         const count = Math.min(quality.foregroundSnow, lowPerformance ? 8 : 14);
         const farLimit = Math.ceil(count * .3);
         const nearStart = count - Math.ceil(count * .2);
@@ -3382,13 +3348,12 @@
         window.location.reload();
       });
 
-      function showBlessing(title, kicker, message, progress, isWish = false) {
-        giftDialog.classList.toggle("is-wish", isWish);
+      function showBlessing(title, kicker, message, progress) {
         giftDialogKicker.textContent = kicker;
         giftDialogTitle.textContent = title;
         giftDialogMessage.textContent = message;
         giftDialogProgress.textContent = progress;
-        giftDialogIcon.textContent = isWish ? "✧" : "✦";
+        giftDialogIcon.textContent = "✦";
         if (!giftDialog.open) giftDialog.showModal();
       }
 
@@ -3484,7 +3449,7 @@
         skyCtx.setTransform(skyDpr, 0, 0, skyDpr, 0, 0);
 
         const starCount = Math.round(clamp(skyW * skyH / 11500, 52, 125));
-        const snowCount = snowMode === "light" && !reduceMotion
+        const snowCount = !reduceMotion
           ? Math.round(clamp(skyW * skyH / 27000, 12, lowPerformance ? 28 : 44))
           : 0;
         skyStars = Array.from({ length: starCount }, () => ({
@@ -3557,21 +3522,6 @@
       resizeTreeCanvas();
       resizeSky();
       createForegroundSnow();
-      updateSnowToggle();
-      if (snowToggle) {
-        snowToggle.addEventListener("click", () => {
-          snowMode = snowMode === "light" ? "off" : "light";
-          updateSnowToggle();
-          try {
-            localStorage.setItem(SNOW_STORAGE_KEY, snowMode);
-          } catch {
-            // The current preference remains active for this session.
-          }
-          resizeSky();
-          createForegroundSnow();
-          queueSkyFrame();
-        });
-      }
 
       let resizeTimer = 0;
       window.addEventListener("resize", () => {
