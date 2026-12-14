@@ -112,7 +112,4 @@
   window.addEventListener("pagehide", () => {
     if (mode !== "idle") stopMusic("轻触播放", "页面已离开，音乐已停止。");
   });
-  document.addEventListener("christmas:finale-close", () => {
-    if (mode !== "idle") stopMusic("轻触播放", "最终信件已收起，音乐已停止。");
-  });
 })();
