@@ -15,7 +15,7 @@
   .subcopy { color: rgba(235, 242, 228, .78); font-size: 12px; letter-spacing: .12em; line-height: 1.95; }
   .hero-meta { font-size: 6.7px; letter-spacing: .14em; }
   .hero-copy::after { display: block; margin: 17px auto 0; color: rgba(245, 217, 142, .58); content: "↓  继续向下，遇见圣诞树  ↓"; font-family: "Bodoni 72", Didot, "Times New Roman", serif; font-size: 8px; letter-spacing: .2em; opacity: 0; animation: softIn 1s 4.2s var(--ease) forwards; }
-  .tree-stage { height: min(62svh, 570px); }
+   .tree-stage { height: min(62svh, 570px); }
 }
 
 /* Give a few existing flakes a soft crystalline glint without adding particles. */
@@ -38,3 +38,158 @@
   0%, 100% { opacity: .08; transform: scale(.68) rotate(0deg); }
   50% { opacity: .62; transform: scale(1) rotate(22deg); }
 }
+
+/* Champagne controls against the midnight-blue winter palette. */
+.volume-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 10px;
+  color: rgba(248, 243, 233, .66);
+  border: 1px solid rgba(216, 184, 120, .18);
+  border-radius: 999px;
+  background: rgba(7, 20, 38, .48);
+  font-size: 12px;
+}
+.music-volume { width: 74px; accent-color: #d8b878; }
+.music-volume-value { min-width: 30px; color: rgba(248, 243, 233, .6); font-size: 9px; }
+.sound-toggle { background: rgba(7, 20, 38, .42); }
+.tree-stage { background: radial-gradient(ellipse at 50% 53%, rgba(76, 117, 165, .075), transparent 58%); }
+.tree-art { scale: var(--tree-zoom, 1); transform-origin: 50% 50%; }
+.tree-controls {
+  position: absolute;
+  z-index: 18;
+  top: 48%;
+  right: max(14px, 2.2vw);
+  display: grid;
+  gap: 7px;
+  justify-items: center;
+  padding: 8px 6px;
+  color: rgba(248, 243, 233, .8);
+  border: 1px solid rgba(216, 184, 120, .18);
+  border-radius: 999px;
+  background: rgba(7, 20, 38, .58);
+  transform: translateY(-50%);
+}
+.tree-controls button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  color: #f8f3e9;
+  border: 1px solid rgba(216, 184, 120, .26);
+  border-radius: 50%;
+  background: rgba(16, 39, 68, .82);
+  font-size: 19px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tree-controls button:hover,
+.tree-controls button:focus-visible { color: #fff0b8; border-color: #d8b878; outline: 2px solid rgba(216, 184, 120, .38); outline-offset: 2px; }
+.tree-controls output { min-width: 38px; text-align: center; font-size: 9px; letter-spacing: .05em; }
+.wish-stars { position: absolute; z-index: 7; inset: 0; pointer-events: none; }
+.wish-star {
+  position: absolute;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  color: #d8b878;
+  border: 1px solid rgba(216, 184, 120, .25);
+  border-radius: 50%;
+  background: rgba(7, 20, 38, .42);
+  box-shadow: 0 0 20px rgba(216, 184, 120, .1);
+  font-size: 16px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color .25s ease, background .25s ease, box-shadow .25s ease, transform .25s ease;
+  touch-action: manipulation;
+}
+.wish-star:nth-child(1) { top: 15%; left: 12%; }
+.wish-star:nth-child(2) { top: 30%; left: 72%; }
+.wish-star:nth-child(3) { top: 49%; left: 5%; }
+.wish-star:nth-child(4) { top: 66%; left: 77%; }
+.wish-star:nth-child(5) { top: 85%; left: 13%; }
+.wish-star:hover,
+.wish-star:focus-visible,
+.wish-star.is-active { color: #fff0b8; background: rgba(16, 39, 68, .88); box-shadow: 0 0 24px rgba(216, 184, 120, .36); outline: 2px solid rgba(216, 184, 120, .36); outline-offset: 3px; }
+.wish-star.is-active { animation: wishSpark .55s ease-out; }
+.gift-close { width: 44px; height: 44px; }
+@keyframes wishSpark { 50% { transform: scale(1.18) rotate(12deg); } }
+.gift-dialog,
+.finale-dialog { box-sizing: border-box; max-height: 88vh; max-height: min(88dvh, 760px); overflow: auto; overscroll-behavior: contain; }
+.gift-card,
+.finale-card { border-radius: 3px; }
+.finale-dialog { width: min(92vw, 520px); max-width: 520px; padding: 0; color: var(--cream); border: 0; background: transparent; }
+.finale-dialog::backdrop { background: rgba(1, 8, 19, .82); backdrop-filter: blur(8px); }
+.finale-dialog[open] { animation: dialogReveal .55s var(--ease) both; }
+.finale-card {
+  position: relative;
+  padding: 46px clamp(24px, 7vw, 48px) 36px;
+  overflow: hidden;
+  text-align: center;
+  border: 1px solid rgba(216, 184, 120, .38);
+  background: linear-gradient(145deg, rgba(16, 39, 68, .98), rgba(7, 20, 38, .99));
+  box-shadow: 0 36px 100px rgba(0, 0, 0, .52), inset 0 0 60px rgba(216, 184, 120, .045);
+}
+.finale-card h2 { margin: 0 0 22px; color: #fff8e4; font-size: 24px; font-weight: 400; }
+.envelope-wrap { display: grid; min-height: 176px; place-items: center; perspective: 900px; }
+.envelope {
+  position: relative;
+  width: min(230px, 68vw);
+  height: 138px;
+  padding: 0;
+  overflow: visible;
+  color: #fff0b8;
+  border: 1px solid rgba(216, 184, 120, .7);
+  border-radius: 4px;
+  background: linear-gradient(148deg, #274264, #142b48 68%, #0d2039);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, .3), inset 0 0 24px rgba(216, 184, 120, .08);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.envelope::before,
+.envelope::after { position: absolute; inset: 0; content: ""; pointer-events: none; }
+.envelope::before { background: linear-gradient(32deg, transparent 49.5%, rgba(216, 184, 120, .55) 50%, transparent 50.7%), linear-gradient(-32deg, transparent 49.5%, rgba(216, 184, 120, .55) 50%, transparent 50.7%); }
+.envelope-flap { position: absolute; z-index: 2; top: -1px; left: -1px; width: calc(100% + 2px); height: 66%; background: linear-gradient(145deg, #345477, #203d5e); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .65s var(--ease); }
+.envelope-seal { position: absolute; z-index: 3; top: 43%; left: 50%; display: grid; width: 34px; height: 34px; place-items: center; color: #071426; border: 1px solid #fff0b8; border-radius: 50%; background: #d8b878; box-shadow: 0 0 15px rgba(216, 184, 120, .38); transform: translate(-50%, -50%); transition: opacity .25s ease; }
+.envelope-hint { position: absolute; right: 0; bottom: -31px; left: 0; color: rgba(248, 243, 233, .62); font-size: 10px; letter-spacing: .12em; }
+.envelope.is-open .envelope-flap { transform: rotateX(180deg); }
+.envelope.is-open .envelope-seal { opacity: 0; }
+.final-message { margin: 20px auto 0; max-width: 370px; color: rgba(248, 243, 233, .82); font-size: 13px; line-height: 2; letter-spacing: .08em; text-align: left; }
+.final-message p { margin: 0 0 12px; }
+.final-message.is-visible { animation: softIn .65s ease both; }
+.finale-trigger { padding: 9px 14px; color: #fff0b8; border: 1px solid rgba(216, 184, 120, .45); border-radius: 999px; background: rgba(16, 39, 68, .62); font-size: 10px; cursor: pointer; }
+.finale-ready .final-flourish { animation: finaleGlow 1.4s ease-in-out 2; }
+@keyframes finaleGlow { 50% { opacity: .68; filter: drop-shadow(0 0 18px rgba(216, 184, 120, .65)); transform: translate(-50%, -50%) rotate(-8deg) scale(1.04); } }
+.is-fallback-open { position: fixed; inset: 0; z-index: 1000; display: grid; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px; place-items: center; overflow: auto; border: 0; background: rgba(1, 8, 19, .88); }
+.is-fallback-open .gift-card,
+.is-fallback-open .finale-card { width: min(100%, 520px); max-height: 88vh; overflow: auto; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gift-dialog::backdrop,
+  .finale-dialog::backdrop { background: rgba(1, 8, 19, .9); }
+}
+@media (max-width: 600px) {
+  .hero-actions { flex-wrap: wrap; gap: 8px; }
+  .volume-control { gap: 5px; min-height: 44px; padding: 0 7px; }
+  .music-volume { width: 62px; }
+  .tree-controls { top: 46%; right: 34px; gap: 5px; padding: 6px 4px; }
+  .tree-controls button { width: 44px; height: 44px; }
+  .wish-star { width: 44px; height: 44px; }
+  .wish-star:nth-child(2) { left: 72%; }
+  .wish-star:nth-child(3) { left: 2%; }
+  .wish-star:nth-child(4) { left: 77%; }
+  .wish-star:nth-child(5) { top: 86%; left: 8%; }
+  .finale-card { padding: 42px 24px 30px; }
+  .final-message { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wish-star.is-active { animation: none; }
+  .final-flourish { animation: none !important; }
+}
+.page-hidden *,
+.page-hidden *::before,
+.page-hidden *::after { animation-play-state: paused !important; }
