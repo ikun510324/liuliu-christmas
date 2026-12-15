@@ -1,13 +1,30 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="music-idle">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071426">
+  <meta name="description" content="给六六的一份圣诞星光：轻触圣诞树上的六份祝福，拆开最后一封只写给你的信。">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://ikun510324.github.io/liuliu-christmas/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="六六，圣诞节快乐">
+  <meta property="og:title" content="六六，圣诞节快乐">
+  <meta property="og:description" content="给六六的一份圣诞星光：拆开树上的六份祝福，收下最后一封只写给你的信。">
+  <meta property="og:url" content="https://ikun510324.github.io/liuliu-christmas/">
+  <meta property="og:image" content="https://ikun510324.github.io/liuliu-christmas/assets/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="深蓝星空下，一棵点亮的圣诞树与金色标题「六六 圣诞节快乐」">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="六六，圣诞节快乐">
+  <meta name="twitter:description" content="给六六的一份圣诞星光：拆开树上的六份祝福，收下最后一封只写给你的信。">
+  <meta name="twitter:image" content="https://ikun510324.github.io/liuliu-christmas/assets/og-cover.jpg">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/liuliu-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/liuliu-display.woff2" as="font" type="font/woff2" crossorigin>
-  <title>六六圣诞节快乐</title>
+  <title>六六，圣诞节快乐</title>
   <style>
     :root {
       --night: #071426;
@@ -1981,7 +1998,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="polish.css?v=12">
+  <link rel="stylesheet" href="polish.css?v=13">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -2011,7 +2028,7 @@
     </header>
 
     <section class="hero-copy" aria-labelledby="page-title">
-      <p class="eyebrow">Merry Christmas · 六六</p>
+      <p class="eyebrow">Merry Christmas</p>
       <h1 id="page-title">
         <span class="line"><span class="six"><span class="name-inner">六六</span></span></span>
         <span class="line"><span class="blessing"><em>圣诞节快乐</em></span></span>
@@ -2049,7 +2066,7 @@
       <p class="gift-hint" id="gift-hint">六份祝福，正随着星光挂上树梢</p>
     </section>
 
-    <section class="tree-stage" aria-label="一棵由星光生长而成的圣诞树">
+    <section class="tree-stage" aria-label="一棵由星光生长而成的圣诞树" aria-describedby="tree-instructions">
       <div class="stage-aura" aria-hidden="true">
         <i class="sun-rays"></i>
         <i class="inner-crown"></i>
@@ -2119,16 +2136,15 @@
 
       <div class="tree-art" id="tree-art">
       <canvas id="tree-canvas" role="img" aria-label="上千个微光从地面汇聚，螺旋向上生长成圣诞树，彩色灯珠、水晶球饰、金色拱门与树顶烟花依次点亮；六份礼物挂在树梢上随着树身旋转，送上六六圣诞节快乐">这是一棵为六六点亮的圣诞树，六份祝福挂在树梢上，轻触礼物就能拆开。</canvas>
-        <button class="gift-hotspot" type="button" id="gift-01" data-gift="0" aria-label="打开挂在树上的第一份祝福"></button>
-        <button class="gift-hotspot" type="button" id="gift-02" data-gift="1" aria-label="打开挂在树上的第二份祝福"></button>
-        <button class="gift-hotspot" type="button" id="gift-03" data-gift="2" aria-label="打开挂在树上的第三份祝福"></button>
-        <button class="gift-hotspot" type="button" id="gift-04" data-gift="3" aria-label="打开挂在树上的第四份祝福"></button>
-        <button class="gift-hotspot" type="button" id="gift-05" data-gift="4" aria-label="打开挂在树上的第五份祝福"></button>
-        <button class="gift-hotspot" type="button" id="gift-06" data-gift="5" aria-label="打开挂在树上的第六份祝福"></button>
+        <button class="gift-hotspot" type="button" id="gift-01" data-gift="0" aria-label="打开挂在树上的第一份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span></button>
+        <button class="gift-hotspot" type="button" id="gift-02" data-gift="1" aria-label="打开挂在树上的第二份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span></button>
+        <button class="gift-hotspot" type="button" id="gift-03" data-gift="2" aria-label="打开挂在树上的第三份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span></button>
+        <button class="gift-hotspot" type="button" id="gift-04" data-gift="3" aria-label="打开挂在树上的第四份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span></button>
+        <button class="gift-hotspot" type="button" id="gift-05" data-gift="4" aria-label="打开挂在树上的第五份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span></button>
+        <button class="gift-hotspot" type="button" id="gift-06" data-gift="5" aria-label="打开挂在树上的第六份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span></button>
       </div>
 
       <div class="final-flourish" aria-hidden="true"></div>
-      <div class="view-hint" aria-hidden="true">拖动树身 · 轻触礼物</div>
 
       <div class="stage-readout" aria-live="polite">
         <div class="status-row">
@@ -2137,6 +2153,7 @@
         </div>
         <div class="progress-track"><span class="progress-fill" id="stage-progress"></span></div>
       </div>
+      <p class="sr-only" id="tree-instructions">按 Tab 键依次找到六份礼物；焦点在礼物上时，可以用左右方向键旋转圣诞树，按回车键打开礼物。</p>
     </section>
 
     <div class="signature" aria-hidden="true">Light becomes wonder</div>
@@ -2147,9 +2164,21 @@
       <button class="gift-close" type="button" aria-label="关闭祝福">×</button>
       <div class="gift-dialog-icon" aria-hidden="true">✦</div>
       <p class="gift-dialog-kicker" id="gift-dialog-kicker">A wish for Liuliu</p>
-      <h2 id="gift-dialog-title">给六六的祝福</h2>
+      <h2 id="gift-dialog-title" tabindex="-1">给六六的祝福</h2>
       <p class="gift-dialog-message" id="gift-dialog-message" aria-live="polite" aria-atomic="true"></p>
       <p class="gift-dialog-progress" id="gift-dialog-progress">已拆开 1 / 6</p>
+    </div>
+  </dialog>
+
+  <dialog class="reset-dialog" id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-message">
+    <div class="reset-card">
+      <p class="gift-dialog-kicker">Start again</p>
+      <h2 id="reset-title">要重新开始吗？</h2>
+      <p class="reset-message" id="reset-message">重新开始会清空已经拆开的六份祝福和保存的<span class="no-break">进度</span>，并从开场星光重新播放。</p>
+      <div class="reset-actions">
+        <button type="button" id="reset-cancel" autofocus>先留着</button>
+        <button type="button" id="reset-confirm" class="reset-confirm">清空并重播</button>
+      </div>
     </div>
   </dialog>
 
@@ -2169,7 +2198,7 @@
       <div class="letter-slot" id="final-message-slot" aria-hidden="true">
         <div class="final-message" id="final-message">
           <p>亲爱的六六：</p>
-          <p>谢谢你把这一路的星光都收进心里。愿新的一年<span class="no-break">平安</span>、自由，常有欢喜；愿你被爱照亮，也勇敢奔向<span class="no-break">自己</span>喜欢的生活。</p>
+          <p>谢谢你把这一路的星光都收进心里。愿新的一年<span class="no-break">平安</span>、<span class="no-break">自由</span>，常有欢喜；愿你被爱照亮，也勇敢奔向<span class="no-break">自己</span>喜欢的生活。</p>
           <p>圣诞快乐。愿每个冬天，都有人为你点亮灯火。</p>
           <div class="letter-actions">
             <button type="button" id="letter-reread">再读一遍</button>
@@ -2237,19 +2266,31 @@
       const giftHint = document.getElementById("gift-hint");
       const skipIntroButton = document.getElementById("skip-intro");
       const topbarNote = document.querySelector(".topbar-note");
+      const resetDialog = document.getElementById("reset-dialog");
+      const resetCancelButton = document.getElementById("reset-cancel");
+      const resetConfirmButton = document.getElementById("reset-confirm");
       const openedGifts = new Set();
       let introComplete = reduceMotion;
       let giftsReady = false;
       let giftReadyTimer = 0;
 
+      // 想再私人一点，可以把其中一两句换成只有你们知道的细节。
       const giftMessages = [
-        { id: "gift-01", title: "所行皆坦途", message: "愿六六所行皆坦途，所遇皆温柔，每一个认真许下的愿望都有回声。" },
-        { id: "gift-02", title: "好运常伴", message: "愿六六每天都有小小的惊喜，也有源源不断的好运，生活里永远藏着值得期待的下一颗糖。" },
-        { id: "gift-03", title: "如愿以偿", message: "愿所有期待都如期而至，所有努力都开花结果；想见的人会相见，想做的事会成功。" },
-        { id: "gift-04", title: "温柔且有力量", message: "愿六六被这个世界温柔以待，也有足够的勇气奔赴热爱，在喜欢的生活里闪闪发光。" },
-        { id: "gift-05", title: "健康快乐", message: "愿健康、快乐、自由和爱常伴六六左右。疲惫时有依靠，开心时有人分享，每一天都值得纪念。" },
-        { id: "gift-06", title: "永远闪闪发光", message: "愿六六眼里有光，心中有暖，脚下有路。无论走到哪里，都是自己人生里最明亮的那颗星。" }
+        { id: "gift-01", title: "所行皆坦途", message: "愿你走过的路都算数，拐弯处也有风景；偶尔迷路，抬头总有星光带你回家。" },
+        { id: "gift-02", title: "好运常伴", message: "愿好运像藏在口袋里的糖，平常不声张，伸手时总在；也愿你认真生活的每一分，都被温柔记得。" },
+        { id: "gift-03", title: "如愿以偿", message: "愿你想见的人正好有空，想做的事刚好来得及；所有默默攒下的努力，都在某一天开花结果。" },
+        { id: "gift-04", title: "温柔且有力量", message: "愿你被世界温柔以待，也有自己的棱角与方向；不必万事完美，只要始终忠于自己。" },
+        { id: "gift-05", title: "健康快乐", message: "愿你睡得安稳、吃得香甜；疲惫时有人接过你的重量，开心时有人陪你把笑声拉长。" },
+        { id: "gift-06", title: "永远闪闪发光", message: "愿你不必借谁的光，也成为自己的星；哪怕在看不见的地方，也悄悄发亮，自有方向。" }
       ];
+      const giftOrdinals = ["一", "二", "三", "四", "五", "六"];
+      function updateGiftButtonLabel(button, index) {
+        const gift = giftMessages[index];
+        if (!gift) return;
+        button.setAttribute("aria-label", openedGifts.has(gift.id)
+          ? "重温第" + giftOrdinals[index] + "份祝福（已拆开）"
+          : "打开挂在树上的第" + giftOrdinals[index] + "份祝福");
+      }
       function updateGiftProgress() {
         const total = giftMessages.length;
         const count = Math.min(openedGifts.size, total);
@@ -2267,7 +2308,9 @@
         if (!giftHint) return;
         const total = giftMessages.length;
         const count = Math.min(openedGifts.size, total);
-        let text = "轻触树上的礼物，拖动树身看全六份";
+        let text = window.matchMedia("(max-width: 600px)").matches
+          ? "向下看树，轻触礼物 · 左右拖动看全六份"
+          : "轻触树上的礼物，拖动树身看全六份";
         if (count >= total) {
           text = "六份祝福已收下 · 打开最后的信";
         } else if (!giftsReady) {
@@ -2308,6 +2351,7 @@
       giftButtons.forEach((button) => {
         const gift = giftMessages[Number(button.dataset.gift)];
         if (gift && openedGifts.has(gift.id)) button.classList.add("is-opened");
+        updateGiftButtonLabel(button, Number(button.dataset.gift));
       });
       updateGiftProgress();
       syncIntroControls();
@@ -3399,13 +3443,15 @@
         // A warm aura so the gift reads clearly against the branches.
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        const aura = ctx.createRadialGradient(x, y - 4 * s, 2, x, y - 4 * s, w * s * 1.05);
-        aura.addColorStop(0, `rgba(255, 232, 170, ${(.12 + front * .1 + (isOpened ? .05 : 0)) * appear})`);
-        aura.addColorStop(.45, `rgba(255, 207, 120, ${(.05 + front * .04) * appear})`);
+        const breathe = isOpened ? 0 : Math.pow(.5 + .5 * Math.sin(elapsed * 1.35 + gift.phase), 2);
+        const auraRadius = w * s * (1.05 + breathe * .12);
+        const aura = ctx.createRadialGradient(x, y - 4 * s, 2, x, y - 4 * s, auraRadius);
+        aura.addColorStop(0, `rgba(255, 232, 170, ${(.12 + front * .1 + (isOpened ? .025 : breathe * .1)) * appear})`);
+        aura.addColorStop(.45, `rgba(255, 207, 120, ${(.05 + front * .04 + (isOpened ? 0 : breathe * .03)) * appear})`);
         aura.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(x, y - 4 * s, w * s * 1.05, 0, TAU);
+        ctx.arc(x, y - 4 * s, auraRadius, 0, TAU);
         ctx.fill();
         ctx.restore();
 
@@ -3436,7 +3482,7 @@
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(tilt);
-        ctx.globalAlpha = clamp((.68 + front * .32) * appear);
+        ctx.globalAlpha = clamp((.68 + front * .32) * appear) * (isOpened ? .84 : 1);
 
         const x0 = -w / 2;
         const y0 = -h / 2;
@@ -3475,48 +3521,82 @@
         ctx.fillRect(x0, y0 + 4, w, h - 4);
         ctx.restore();
 
-        const ribbonGradient = ctx.createLinearGradient(-5, 0, 5, 0);
-        ribbonGradient.addColorStop(0, "rgba(174, 124, 42, .8)");
-        ribbonGradient.addColorStop(.48, gift.ribbon);
-        ribbonGradient.addColorStop(1, "#a36e28");
-        ctx.fillStyle = ribbonGradient;
-        ctx.fillRect(-4, y0 + 2, 8, h - 2);
-        ctx.fillRect(x0, y0 + h * .62, w, 5);
+        // 树冠落下来的暖色边光，让礼物和发光的树处在同一束光里。
+        ctx.save();
+        roundedRect(ctx, x0, y0, w, h, 4);
+        ctx.clip();
+        const rimLight = ctx.createLinearGradient(x0, y0, x0 + w * .42, y0 + h);
+        rimLight.addColorStop(0, `rgba(255, 238, 186, ${.26 + front * .14})`);
+        rimLight.addColorStop(.32, "rgba(255, 224, 156, .05)");
+        rimLight.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = rimLight;
+        ctx.fillRect(x0, y0, w, h);
+        ctx.restore();
 
         const bowSpan = Math.min(22, w * .28);
-        ctx.strokeStyle = gift.ribbon;
-        ctx.lineWidth = 3.2;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(0, y0 + 5);
-        ctx.bezierCurveTo(-bowSpan * .9, y0 - 18, -bowSpan * 1.28, y0 + 2, -bowSpan * .15, y0 + 7);
-        ctx.bezierCurveTo(bowSpan * 1.22, y0 - 16, bowSpan * 1.4, y0 + 4, bowSpan * .15, y0 + 7);
-        ctx.stroke();
+        if (!isOpened) {
+          const ribbonGradient = ctx.createLinearGradient(-5, 0, 5, 0);
+          ribbonGradient.addColorStop(0, "rgba(174, 124, 42, .8)");
+          ribbonGradient.addColorStop(.48, gift.ribbon);
+          ribbonGradient.addColorStop(1, "#a36e28");
+          ctx.fillStyle = ribbonGradient;
+          ctx.fillRect(-4, y0 + 2, 8, h - 2);
+          ctx.fillRect(x0, y0 + h * .62, w, 5);
 
-        ctx.fillStyle = gift.bow;
-        ctx.beginPath();
-        ctx.arc(0, y0 + 6, 4.1, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = "rgba(255, 255, 230, .72)";
-        ctx.beginPath();
-        ctx.arc(-1.4, y0 + 4.6, 1.1, 0, TAU);
-        ctx.fill();
-
-        if (isOpened) {
-          ctx.fillStyle = "#fff3bf";
-          ctx.shadowColor = "rgba(255, 227, 150, .9)";
-          ctx.shadowBlur = 8;
+          ctx.strokeStyle = gift.ribbon;
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = "round";
           ctx.beginPath();
-          ctx.arc(w / 2 - 8, y0 + 12, 2.1, 0, TAU);
-          ctx.fill();
-          ctx.shadowBlur = 0;
-        }
+          ctx.moveTo(0, y0 + 5);
+          ctx.bezierCurveTo(-bowSpan * .9, y0 - 18, -bowSpan * 1.28, y0 + 2, -bowSpan * .15, y0 + 7);
+          ctx.bezierCurveTo(bowSpan * 1.22, y0 - 16, bowSpan * 1.4, y0 + 4, bowSpan * .15, y0 + 7);
+          ctx.stroke();
 
-        ctx.globalCompositeOperation = "lighter";
-        ctx.fillStyle = "rgba(255, 239, 178, .62)";
-        ctx.beginPath();
-        ctx.arc(w / 2 - 9, y0 + 24, 1.1, 0, TAU);
-        ctx.fill();
+          ctx.fillStyle = gift.bow;
+          ctx.beginPath();
+          ctx.arc(0, y0 + 6, 4.1, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 230, .72)";
+          ctx.beginPath();
+          ctx.arc(-1.4, y0 + 4.6, 1.1, 0, TAU);
+          ctx.fill();
+
+          ctx.globalCompositeOperation = "lighter";
+          ctx.fillStyle = "rgba(255, 239, 178, .62)";
+          ctx.beginPath();
+          ctx.arc(w / 2 - 9, y0 + 24, 1.1, 0, TAU);
+          ctx.fill();
+        } else {
+          // 已拆开的礼物：丝带松开、蝴蝶结消失，右上角留下一枚小小的金星。
+          ctx.strokeStyle = "rgba(255, 226, 157, .58)";
+          ctx.lineWidth = 2.1;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-2, y0 + 5);
+          ctx.bezierCurveTo(-bowSpan * .55, y0 + 16, -bowSpan * .35, y0 + 24, -bowSpan * .85, y0 + 31);
+          ctx.moveTo(2, y0 + 5);
+          ctx.bezierCurveTo(bowSpan * .55, y0 + 16, bowSpan * .35, y0 + 24, bowSpan * .85, y0 + 31);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(w / 2 - 10, y0 + 14);
+          ctx.rotate(.2);
+          ctx.fillStyle = "#fff0b5";
+          ctx.shadowColor = "rgba(255, 227, 150, .95)";
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const angle = -Math.PI / 2 + i / 8 * TAU;
+            const radius = i % 2 === 0 ? 5.2 : 1.8;
+            const px = Math.cos(angle) * radius;
+            const py = Math.sin(angle) * radius;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
 
         ctx.restore();
         ctx.restore();
@@ -3560,8 +3640,8 @@
         ctx.globalCompositeOperation = "lighter";
 
         const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 125 * eased);
-        glow.addColorStop(0, `rgba(255, 251, 219, ${.55 * eased})`);
-        glow.addColorStop(.18, `rgba(246, 212, 124, ${.34 * eased})`);
+        glow.addColorStop(0, `rgba(255, 251, 219, ${.46 * eased})`);
+        glow.addColorStop(.18, `rgba(246, 212, 124, ${.28 * eased})`);
         glow.addColorStop(.55, "rgba(237, 195, 98, .08)");
         glow.addColorStop(1, "rgba(237, 195, 98, 0)");
         ctx.fillStyle = glow;
@@ -3571,14 +3651,14 @@
 
         ctx.translate(cx, cy);
         ctx.rotate(spin);
-        ctx.strokeStyle = `rgba(255, 241, 180, ${.58 * eased * pulse})`;
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = `rgba(255, 241, 180, ${.45 * eased * pulse})`;
+        ctx.lineWidth = .9;
         ctx.shadowColor = "#f4cf81";
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 8;
         for (let i = 0; i < 12; i++) {
           const angle = i / 12 * TAU;
           const inner = size * 1.35;
-          const outer = size * (i % 3 === 0 ? 3.25 : 2.25);
+          const outer = size * (i % 3 === 0 ? 2.95 : 2.05);
           ctx.beginPath();
           ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
           ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
@@ -3602,7 +3682,7 @@
         starGradient.addColorStop(1, "#d99c40");
         ctx.fillStyle = starGradient;
         ctx.shadowColor = "#ffeeb3";
-        ctx.shadowBlur = 22;
+        ctx.shadowBlur = 18;
         ctx.fill();
         ctx.strokeStyle = "rgba(255, 255, 234, .76)";
         ctx.lineWidth = .8;
@@ -3672,9 +3752,9 @@
         if (flash > .006) {
           const radius = 280 + widen * 150;
           const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-          glow.addColorStop(0, `rgba(255, 252, 233, ${.58 * flash})`);
-          glow.addColorStop(.16, `rgba(255, 234, 171, ${.38 * flash})`);
-          glow.addColorStop(.5, `rgba(255, 204, 112, ${.12 * flash})`);
+          glow.addColorStop(0, `rgba(255, 252, 233, ${.46 * flash})`);
+          glow.addColorStop(.16, `rgba(255, 234, 171, ${.30 * flash})`);
+          glow.addColorStop(.5, `rgba(255, 204, 112, ${.09 * flash})`);
           glow.addColorStop(1, "rgba(255, 204, 112, 0)");
           ctx.fillStyle = glow;
           ctx.beginPath();
@@ -3693,7 +3773,7 @@
           ctx.stroke();
         }
 
-        const rayAlpha = Math.exp(-t * 2.9) * .6;
+        const rayAlpha = Math.exp(-t * 2.9) * .46;
         if (rayAlpha > .008) {
           ctx.save();
           ctx.translate(cx, cy);
@@ -3711,7 +3791,7 @@
             gradient.addColorStop(.38, `rgba(255, 228, 164, ${rayAlpha * .42})`);
             gradient.addColorStop(1, "rgba(255, 228, 164, 0)");
             ctx.strokeStyle = gradient;
-            ctx.lineWidth = i % 2 === 0 ? 2.2 : 1.1;
+            ctx.lineWidth = i % 2 === 0 ? 1.8 : .95;
             ctx.beginPath();
             ctx.moveTo(Math.cos(angle) * 12, Math.sin(angle) * 12);
             ctx.lineTo(Math.cos(angle) * length, Math.sin(angle) * length);
@@ -3838,6 +3918,23 @@
       let dragStartY = 0;
       let dragMoved = false;
       let manualControlUntil = 0;
+      const giftPauseReasons = new Map();
+      let keyboardNavigation = false;
+
+      function setGiftPause(button, reason, active) {
+        let reasons = giftPauseReasons.get(button);
+        if (active) {
+          if (!reasons) {
+            reasons = new Set();
+            giftPauseReasons.set(button, reasons);
+          }
+          reasons.add(reason);
+        } else if (reasons) {
+          reasons.delete(reason);
+          if (!reasons.size) giftPauseReasons.delete(button);
+        }
+        queueTreeFrame();
+      }
 
       let treeFrameRequest = 0;
       let treeInView = !("IntersectionObserver" in window);
@@ -3858,7 +3955,7 @@
           const delta = Math.min(Math.max((now - lastTreeFrame) / 1000, 0), .08);
           lastTreeFrame = now;
           const rotationRamp = easeInOut(clamp((elapsed - 4.9) / 1.8));
-          if (!reduceMotion && now >= manualControlUntil) autoRotation += delta * .24 * rotationRamp;
+          if (!reduceMotion && now >= manualControlUntil && giftPauseReasons.size === 0) autoRotation += delta * .24 * rotationRamp;
           idleRotation = Math.sin(elapsed * .18) * .075 * (1 - rotationRamp);
           targetPointerRotation += (targetDragRotation - targetPointerRotation) * .075;
           rotation = idleRotation + autoRotation + targetPointerRotation;
@@ -3890,7 +3987,7 @@
         if (elapsed >= 2.25) status = "枝叶与星尘渐次点亮";
         if (elapsed >= 3.35) status = "愿望正在结成球饰";
         if (elapsed >= 4.16) status = "树顶星光已经抵达";
-        if (elapsed >= 5.15) status = "六六，圣诞节快乐";
+        if (elapsed >= 5.15) status = "圣诞树已点亮";
 
         if (status !== lastStatus) {
           statusText.textContent = status;
@@ -3959,7 +4056,10 @@
       function markGiftsReady() {
         window.clearTimeout(giftReadyTimer);
         giftsReady = true;
-        giftButtons.forEach((button) => button.classList.add("is-ready"));
+        giftButtons.forEach((button) => {
+          button.disabled = false;
+          button.classList.add("is-ready");
+        });
         updateGiftHint();
         syncGiftHotspots();
       }
@@ -4008,7 +4108,10 @@
         } catch {
           // Storage can be unavailable without blocking a reset.
         }
-        giftButtons.forEach((button) => button.classList.remove("is-opened"));
+        giftButtons.forEach((button) => {
+          button.classList.remove("is-opened");
+          updateGiftButtonLabel(button, Number(button.dataset.gift));
+        });
         updateGiftProgress();
         document.dispatchEvent(new CustomEvent("christmas:replay"));
       }
@@ -4030,13 +4133,39 @@
         introComplete = reduceMotion;
         syncIntroControls();
         giftsReady = false;
-        giftButtons.forEach((button) => button.classList.remove("is-ready"));
+        giftButtons.forEach((button) => {
+          button.classList.remove("is-ready");
+          button.disabled = true;
+        });
         updateGiftProgress();
         scheduleGiftReady();
         queueTreeFrame();
       }
 
-      replayButton.addEventListener("click", restartTree);
+      function requestRestart() {
+        if (!openedGifts.size) {
+          restartTree();
+          return;
+        }
+        if (resetDialog && typeof resetDialog.showModal === "function") {
+          if (!resetDialog.open) resetDialog.showModal();
+          return;
+        }
+        if (window.confirm("重新开始会清空已经拆开的六份祝福，确定吗？")) restartTree();
+      }
+
+      if (resetDialog) {
+        if (resetCancelButton) resetCancelButton.addEventListener("click", () => resetDialog.close());
+        if (resetConfirmButton) resetConfirmButton.addEventListener("click", () => {
+          resetDialog.close();
+          restartTree();
+        });
+        resetDialog.addEventListener("click", (event) => {
+          if (event.target === resetDialog) resetDialog.close();
+        });
+      }
+
+      replayButton.addEventListener("click", requestRestart);
       if (skipIntroButton) skipIntroButton.addEventListener("click", skipIntro);
 
       function showBlessing(title, kicker, message, progress) {
@@ -4046,6 +4175,13 @@
         giftDialogProgress.textContent = progress;
         giftDialogIcon.textContent = "✦";
         if (!giftDialog.open) giftDialog.showModal();
+        window.requestAnimationFrame(() => {
+          try {
+            giftDialogTitle.focus({ preventScroll: true });
+          } catch {
+            giftDialogTitle.focus();
+          }
+        });
       }
 
       function openGift(index, button) {
@@ -4054,6 +4190,7 @@
 
         openedGifts.add(gift.id);
         button.classList.add("is-opened");
+        updateGiftButtonLabel(button, index);
         updateGiftProgress();
         try {
           localStorage.setItem(GIFT_STORAGE_KEY, JSON.stringify(Array.from(openedGifts)));
@@ -4123,10 +4260,42 @@
 
       giftButtons.forEach((button) => {
         button.addEventListener("pointerdown", (event) => event.stopPropagation());
+        button.addEventListener("pointerenter", (event) => {
+          if (event.pointerType !== "touch") setGiftPause(button, "hover", true);
+        });
+        button.addEventListener("pointerleave", () => setGiftPause(button, "hover", false));
+        button.addEventListener("focus", () => {
+          if (keyboardNavigation) setGiftPause(button, "focus", true);
+        });
+        button.addEventListener("blur", () => setGiftPause(button, "focus", false));
         button.addEventListener("click", (event) => {
           event.stopPropagation();
           openGift(Number(button.dataset.gift), button);
         });
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Tab" || event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          keyboardNavigation = true;
+        }
+      }, true);
+      document.addEventListener("pointerdown", () => {
+        keyboardNavigation = false;
+      }, true);
+
+      document.addEventListener("keydown", (event) => {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        const active = document.activeElement;
+        if (!active || typeof active.closest !== "function" || !active.closest(".tree-stage")) return;
+        event.preventDefault();
+        targetDragRotation = clamp(
+          targetDragRotation + (event.key === "ArrowLeft" ? -.22 : .22),
+          -Math.PI,
+          Math.PI
+        );
+        manualControlUntil = performance.now() + 1800;
+        queueTreeFrame();
       });
 
       giftClose.addEventListener("click", () => giftDialog.close());
@@ -4276,7 +4445,10 @@
           introComplete = false;
           syncIntroControls();
           giftsReady = false;
-          giftButtons.forEach((button) => button.classList.remove("is-ready"));
+          giftButtons.forEach((button) => {
+            button.classList.remove("is-ready");
+            button.disabled = true;
+          });
           updateGiftHint();
           scheduleGiftReady();
           resizeSky();
@@ -4311,7 +4483,7 @@
 
     })();
   </script>
-  <script src="experience.js?v=7"></script>
-  <script src="carol.js?v=13"></script>
+  <script src="experience.js?v=8"></script>
+  <script src="carol.js?v=14"></script>
 </body>
 </html>

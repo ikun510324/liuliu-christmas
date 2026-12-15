@@ -49,9 +49,19 @@
 
   function openFinale() {
     if (!allGiftsOpened() || finaleDialog.open) return;
+    // 如果收礼人正拆看另一份礼物或确认重新开始，就把最后一封信再留一拍。
+    if (giftDialog.open || document.querySelector(".reset-dialog[open]")) return;
+    window.clearTimeout(finaleTimer);
     finaleShown = true;
     document.body.classList.add("finale-ready");
     finaleDialog.showModal();
+    if (envelope) {
+      try {
+        envelope.focus({ preventScroll: true });
+      } catch {
+        envelope.focus();
+      }
+    }
   }
 
   finaleDialog.addEventListener("close", () => {
@@ -70,7 +80,8 @@
     if (finaleTrigger) finaleTrigger.hidden = false;
     if (finaleShown) return;
     window.clearTimeout(finaleTimer);
-    finaleTimer = window.setTimeout(openFinale, 420);
+    // 留一拍给收礼人看一眼完整点亮的圣诞树，再打开最后的信。
+    finaleTimer = window.setTimeout(openFinale, 1800);
   }
 
   giftDialog.addEventListener("close", offerFinale);

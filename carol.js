@@ -59,6 +59,7 @@
     const request = ++generation;
     const player = createPlayer();
     player.volume = volume;
+    document.documentElement.classList.remove("music-idle");
     setButtonState(false, "正在加载", "正在加载轻量版圣诞音乐…");
 
     try {

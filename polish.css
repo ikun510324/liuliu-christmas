@@ -361,3 +361,207 @@
   .status-row { font-size: 8px; }
   .final-message { font-size: 12.5px; line-height: 2; letter-spacing: .05em; }
 }
+
+/* --------------------------------------------------------------------------
+   Readability, gift states, ending pacing and focus polish
+   -------------------------------------------------------------------------- */
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 音乐还没开始前，只留一个播放按钮，音量与状态在点下之后才出现。 */
+.music-idle .volume-control,
+.music-idle .music-status { display: none; }
+
+.view-hint { display: none; }
+.hero-copy::after { display: none !important; content: none !important; }
+
+.topbar { color: rgba(255, 249, 231, .72); font-size: 10px; }
+.topbar-note { color: rgba(255, 249, 231, .72); }
+.eyebrow { font-size: 10px; letter-spacing: .34em; }
+.subcopy { color: rgba(235, 242, 228, .82); font-size: 12.5px; }
+.hero-meta { color: rgba(244, 242, 224, .68); font-size: 10px; letter-spacing: .14em; }
+.hero-meta b { color: rgba(243, 204, 125, .92); }
+.sound-toggle,
+.replay { color: rgba(255, 249, 231, .88); font-size: 11.5px; }
+.volume-control { color: rgba(248, 243, 233, .82); }
+.music-status { color: rgba(248, 243, 233, .82); font-size: 11.5px; }
+.music-volume-value { min-width: 27px; color: rgba(248, 243, 233, .78); font-size: 10.5px; }
+.gift-progress { color: rgba(248, 243, 233, .9); font-size: 12px; }
+.gift-hint { color: rgba(245, 226, 181, .92); font-size: 11.5px; }
+.status-row { color: rgba(235, 240, 222, .7); font-size: 11px; letter-spacing: .12em; }
+.signature { color: rgba(255, 249, 231, .32); font-size: 8px; }
+.skip-intro { min-height: 36px; font-size: 10px; }
+
+.gift-dialog-kicker { color: rgba(243, 204, 125, .82); font-size: 10px; }
+.gift-dialog-message { color: rgba(244, 241, 221, .84); font-size: 13.5px; }
+.gift-dialog-progress { color: rgba(239, 240, 221, .72); font-size: 11px; }
+.envelope-hint { color: rgba(248, 243, 233, .8); font-size: 11px; }
+.final-message { color: rgba(248, 243, 233, .9); font-size: 14px; line-height: 2.02; }
+.letter-actions button { font-size: 12px; }
+.finale-trigger { font-size: 11px; }
+
+.gift-close { color: rgba(255, 249, 229, .78); }
+.gift-close:hover,
+.gift-close:focus-visible {
+  color: var(--gold-pale);
+  border-color: rgba(243, 204, 125, .56);
+}
+.gift-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.gift-dialog h2:focus { outline: none; }
+
+/* 可拆礼物的星屑提示：停在未拆礼物的右上角，隔一会儿轻轻亮一下。 */
+.gift-hotspot:disabled { pointer-events: none; }
+.gift-star {
+  position: absolute;
+  top: -6px;
+  right: -3px;
+  z-index: 1;
+  color: var(--gold-pale);
+  font-size: 10px;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(255, 222, 140, .9);
+  opacity: 0;
+  pointer-events: none;
+  animation: giftTwinkle 6.2s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.gift-hotspot.is-ready:not(.is-opened) .gift-star { animation-play-state: running; }
+.gift-hotspot.is-opened .gift-star { display: none; }
+#gift-01 .gift-star { animation-delay: .2s; }
+#gift-02 .gift-star { animation-delay: 1s; }
+#gift-03 .gift-star { animation-delay: 1.8s; }
+#gift-04 .gift-star { animation-delay: 2.6s; }
+#gift-05 .gift-star { animation-delay: 3.4s; }
+#gift-06 .gift-star { animation-delay: 4.2s; }
+
+@keyframes giftTwinkle {
+  0%, 6%, 100% { opacity: 0; transform: translateY(2px) scale(.55) rotate(0deg); }
+  11% { opacity: .95; transform: translateY(-2px) scale(1) rotate(24deg); }
+  17% { opacity: .6; transform: translateY(-1px) scale(.82) rotate(48deg); }
+  24%, 95% { opacity: 0; transform: translateY(-5px) scale(.6) rotate(64deg); }
+}
+
+@keyframes finaleTriggerPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(243, 204, 125, 0); transform: translateY(0); }
+  50% { box-shadow: 0 0 0 4px rgba(243, 204, 125, .1), 0 0 22px rgba(243, 204, 125, .28); transform: translateY(-1px); }
+}
+.finale-ready .finale-trigger { animation: finaleTriggerPulse 2.4s ease-in-out infinite; }
+
+.reset-dialog {
+  width: min(92vw, 430px);
+  max-width: 430px;
+  margin: auto;
+  padding: 0;
+  color: var(--cream);
+  border: 0;
+  background: transparent;
+}
+.reset-dialog::backdrop {
+  background: rgba(1, 8, 19, .82);
+  backdrop-filter: blur(8px);
+}
+.reset-dialog[open] { animation: dialogReveal .4s var(--ease) both; }
+.reset-card {
+  padding: 38px clamp(24px, 6vw, 42px) 30px;
+  text-align: center;
+  border: 1px solid rgba(216, 184, 120, .38);
+  border-radius: 3px;
+  background: linear-gradient(145deg, rgba(16, 39, 68, .98), rgba(7, 20, 38, .99));
+  box-shadow: 0 36px 100px rgba(0, 0, 0, .52), inset 0 0 60px rgba(216, 184, 120, .045);
+}
+.reset-card .gift-dialog-kicker { margin-bottom: 10px; }
+.reset-card h2 {
+  margin: 0 0 14px;
+  color: #fff8e4;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: .04em;
+}
+.reset-message {
+  max-width: 300px;
+  margin: 0 auto;
+  color: rgba(248, 243, 233, .82);
+  font-size: 12.5px;
+  line-height: 1.95;
+  letter-spacing: .05em;
+  text-wrap: pretty;
+}
+.reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+.reset-actions button {
+  min-height: 44px;
+  padding: 0 18px;
+  color: #fff0b8;
+  border: 1px solid rgba(216, 184, 120, .4);
+  border-radius: 999px;
+  background: rgba(216, 184, 120, .07);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: .04em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color .25s ease, border-color .25s ease, background .25s ease;
+}
+.reset-actions button:hover,
+.reset-actions button:focus-visible {
+  border-color: rgba(216, 184, 120, .82);
+  background: rgba(216, 184, 120, .15);
+  outline: 2px solid rgba(216, 184, 120, .28);
+  outline-offset: 2px;
+}
+.reset-actions .reset-confirm {
+  color: #101923;
+  border-color: #e7c887;
+  background: linear-gradient(135deg, #f6dfa0, #d8b878);
+  font-weight: 500;
+}
+.reset-actions .reset-confirm:hover,
+.reset-actions .reset-confirm:focus-visible {
+  border-color: #fff2c4;
+  background: linear-gradient(135deg, #ffeeb8, #e5c586);
+}
+
+@media (max-width: 600px) {
+  .topbar { padding: 18px; font-size: 10px; }
+  .hero-copy { padding-top: 68px; }
+  .eyebrow { margin-bottom: 9px; font-size: 10px; letter-spacing: .28em; }
+  .title-flourish { margin-top: 10px; }
+  .subcopy { margin-top: 10px; font-size: 12.5px; line-height: 1.85; letter-spacing: .1em; }
+  .hero-actions { gap: 6px; margin-top: 10px; }
+  .sound-toggle,
+  .replay { font-size: 11px; }
+  .sound-toggle { min-width: 96px; padding: 6px 11px 6px 6px; }
+  .skip-intro { min-height: 34px; padding: 0 12px; font-size: 9.5px; }
+  .music-status { font-size: 11.5px; }
+  .gift-progress { margin-top: 10px; font-size: 12px; }
+  .gift-hint { font-size: 11px; }
+  .status-row { font-size: 11px; }
+  .gift-star { font-size: 11px; }
+  .gift-dialog-kicker { font-size: 10px; }
+  .gift-dialog-message { font-size: 13px; line-height: 1.95; letter-spacing: .08em; }
+  .gift-dialog-progress { font-size: 11px; }
+  .envelope-hint { font-size: 11px; }
+  .final-message { font-size: 13.5px; line-height: 2.02; letter-spacing: .05em; }
+  .letter-actions button { font-size: 12px; }
+  .reset-card { padding: 32px 22px 26px; }
+  .reset-message { font-size: 12.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-star { animation: none; }
+}
