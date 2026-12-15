@@ -1216,26 +1216,6 @@
       transition: opacity .3s ease, transform .35s var(--ease), border-color .3s ease, box-shadow .3s ease;
     }
 
-    .gift-hotspot::after {
-      position: absolute;
-      bottom: calc(100% + 9px);
-      left: 50%;
-      padding: 5px 9px;
-      content: "拆礼物";
-      color: #fff2bd;
-      border: 1px solid rgba(247, 214, 132, .28);
-      border-radius: 999px;
-      background: rgba(5, 24, 18, .92);
-      font-size: 8px;
-      letter-spacing: .16em;
-      white-space: nowrap;
-      opacity: 0;
-      transform: translate(-50%, 5px);
-      transition: opacity .25s ease, transform .3s var(--ease);
-      pointer-events: none;
-      backdrop-filter: blur(8px);
-    }
-
     .gift-hotspot:hover::before,
     .gift-hotspot:focus-visible::before {
       opacity: 1;
@@ -1244,20 +1224,9 @@
       transform: scale(1);
     }
 
-    .gift-hotspot:hover::after,
-    .gift-hotspot:focus-visible::after {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
     .gift-hotspot:focus-visible {
       outline: 1px solid rgba(255, 231, 168, .8);
       outline-offset: 4px;
-    }
-
-    .gift-hotspot.is-opened::after {
-      content: "祝福已拆开";
-      color: rgba(255, 246, 211, .67);
     }
 
     .gift-dialog {
@@ -1998,7 +1967,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="polish.css?v=13">
+  <link rel="stylesheet" href="polish.css?v=14">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -2063,7 +2032,6 @@
         </span>
         <output class="gift-progress-count" id="gift-progress-count" aria-live="polite" aria-atomic="true">0 / 6</output>
       </div>
-      <p class="gift-hint" id="gift-hint">六份祝福，正随着星光挂上树梢</p>
     </section>
 
     <section class="tree-stage" aria-label="一棵由星光生长而成的圣诞树" aria-describedby="tree-instructions">
@@ -2136,12 +2104,12 @@
 
       <div class="tree-art" id="tree-art">
       <canvas id="tree-canvas" role="img" aria-label="上千个微光从地面汇聚，螺旋向上生长成圣诞树，彩色灯珠、水晶球饰、金色拱门与树顶烟花依次点亮；六份礼物挂在树梢上随着树身旋转，送上六六圣诞节快乐">这是一棵为六六点亮的圣诞树，六份祝福挂在树梢上，轻触礼物就能拆开。</canvas>
-        <button class="gift-hotspot" type="button" id="gift-01" data-gift="0" aria-label="打开挂在树上的第一份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span></button>
-        <button class="gift-hotspot" type="button" id="gift-02" data-gift="1" aria-label="打开挂在树上的第二份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span></button>
-        <button class="gift-hotspot" type="button" id="gift-03" data-gift="2" aria-label="打开挂在树上的第三份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span></button>
-        <button class="gift-hotspot" type="button" id="gift-04" data-gift="3" aria-label="打开挂在树上的第四份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span></button>
-        <button class="gift-hotspot" type="button" id="gift-05" data-gift="4" aria-label="打开挂在树上的第五份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span></button>
-        <button class="gift-hotspot" type="button" id="gift-06" data-gift="5" aria-label="打开挂在树上的第六份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span></button>
+        <button class="gift-hotspot" type="button" id="gift-01" data-gift="0" aria-label="打开挂在树上的第一份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span><span class="gift-arrow" aria-hidden="true"><svg viewBox="0 0 28 44" fill="none"><path d="M14 2v33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 28l8 9 8-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <button class="gift-hotspot" type="button" id="gift-02" data-gift="1" aria-label="打开挂在树上的第二份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span><span class="gift-arrow" aria-hidden="true"><svg viewBox="0 0 28 44" fill="none"><path d="M14 2v33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 28l8 9 8-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <button class="gift-hotspot" type="button" id="gift-03" data-gift="2" aria-label="打开挂在树上的第三份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span><span class="gift-arrow" aria-hidden="true"><svg viewBox="0 0 28 44" fill="none"><path d="M14 2v33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 28l8 9 8-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <button class="gift-hotspot" type="button" id="gift-04" data-gift="3" aria-label="打开挂在树上的第四份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span><span class="gift-arrow" aria-hidden="true"><svg viewBox="0 0 28 44" fill="none"><path d="M14 2v33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 28l8 9 8-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <button class="gift-hotspot" type="button" id="gift-05" data-gift="4" aria-label="打开挂在树上的第五份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span><span class="gift-arrow" aria-hidden="true"><svg viewBox="0 0 28 44" fill="none"><path d="M14 2v33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 28l8 9 8-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <button class="gift-hotspot" type="button" id="gift-06" data-gift="5" aria-label="打开挂在树上的第六份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span><span class="gift-arrow" aria-hidden="true"><svg viewBox="0 0 28 44" fill="none"><path d="M14 2v33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 28l8 9 8-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       </div>
 
       <div class="final-flourish" aria-hidden="true"></div>
@@ -2263,7 +2231,6 @@
       const giftProgressTrack = document.querySelector(".gift-progress-track");
       const giftProgressFill = document.getElementById("gift-progress-fill");
       const giftProgressCount = document.getElementById("gift-progress-count");
-      const giftHint = document.getElementById("gift-hint");
       const skipIntroButton = document.getElementById("skip-intro");
       const topbarNote = document.querySelector(".topbar-note");
       const resetDialog = document.getElementById("reset-dialog");
@@ -2300,25 +2267,7 @@
         }
         if (giftProgressFill) giftProgressFill.style.transform = "scaleX(" + (total ? count / total : 0) + ")";
         if (giftProgressCount) giftProgressCount.textContent = count + " / " + total;
-        updateGiftHint();
         updateReplayControl();
-      }
-
-      function updateGiftHint() {
-        if (!giftHint) return;
-        const total = giftMessages.length;
-        const count = Math.min(openedGifts.size, total);
-        let text = window.matchMedia("(max-width: 600px)").matches
-          ? "向下看树，轻触礼物 · 左右拖动看全六份"
-          : "轻触树上的礼物，拖动树身看全六份";
-        if (count >= total) {
-          text = "六份祝福已收下 · 打开最后的信";
-        } else if (!giftsReady) {
-          text = "六份祝福，正随着星光挂上树梢";
-        } else if (count > 0) {
-          text = "还有 " + (total - count) + " 份祝福，藏在树上";
-        }
-        if (giftHint.textContent !== text) giftHint.textContent = text;
       }
 
       function updateReplayControl() {
@@ -2481,6 +2430,37 @@
         { id: "gift-06", heightFraction: .33, angle: Math.PI * 4 / 3 + RING_PHASE, radiusFactor: 1.10, w: 70, h: 48, color: "#295b68", dark: "#11333d", ribbon: "#e2ca8b", bow: "#fff1bf", delay: 3.65, tilt: -.04, phase: 5.3 }
       ];
       let bursts = [];
+
+      // 开场后只用一支箭头把第一次点击引到最靠前的那份礼物上；
+      // 只要拆开任意一份，引导就结束，后面交给星光和进度本身。
+      const giftGuide = { index: -1 };
+      function clearGiftGuide() {
+        if (giftGuide.index < 0) return;
+        const previous = giftButtons[giftGuide.index];
+        if (previous) previous.classList.remove("is-guided");
+        giftGuide.index = -1;
+      }
+      function updateGiftGuide() {
+        if (!giftsReady || openedGifts.size > 0) {
+          clearGiftGuide();
+          return;
+        }
+        if (giftGuide.index >= 0) return;
+        let bestIndex = 0;
+        let bestFront = -Infinity;
+        gifts.forEach((gift, index) => {
+          if (openedGifts.has(gift.id)) return;
+          const front = gift.layout ? gift.layout.front : -1;
+          if (front > bestFront) {
+            bestFront = front;
+            bestIndex = index;
+          }
+        });
+        const button = giftButtons[bestIndex];
+        if (!button) return;
+        giftGuide.index = bestIndex;
+        button.classList.add("is-guided");
+      }
 
       function surfaceRadius(heightFraction, factor = 1) {
         return ART.radius * Math.pow(1 - heightFraction, 1.08) * factor;
@@ -4060,8 +4040,8 @@
           button.disabled = false;
           button.classList.add("is-ready");
         });
-        updateGiftHint();
         syncGiftHotspots();
+        updateGiftGuide();
       }
 
       function scheduleGiftReady() {
@@ -4103,6 +4083,7 @@
 
       function clearGiftProgress() {
         openedGifts.clear();
+        clearGiftGuide();
         try {
           localStorage.removeItem(GIFT_STORAGE_KEY);
         } catch {
@@ -4130,6 +4111,7 @@
         dragging = false;
         manualControlUntil = 0;
         bursts = [];
+        clearGiftGuide();
         introComplete = reduceMotion;
         syncIntroControls();
         giftsReady = false;
@@ -4188,6 +4170,7 @@
         const gift = giftMessages[index];
         if (!gift) return;
 
+        clearGiftGuide();
         openedGifts.add(gift.id);
         button.classList.add("is-opened");
         updateGiftButtonLabel(button, index);
@@ -4449,7 +4432,7 @@
             button.classList.remove("is-ready");
             button.disabled = true;
           });
-          updateGiftHint();
+          clearGiftGuide();
           scheduleGiftReady();
           resizeSky();
           createForegroundSnow();

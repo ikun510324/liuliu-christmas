@@ -241,24 +241,6 @@
 .music-status { color: rgba(248, 243, 233, .72); font-size: 10.5px; }
 .gift-progress { color: rgba(248, 243, 233, .83); font-size: 11.5px; }
 
-.gift-hint {
-  max-width: min(330px, 86vw);
-  margin: 8px auto 0;
-  color: rgba(245, 226, 181, .82);
-  font-size: 10.5px;
-  line-height: 1.65;
-  letter-spacing: .1em;
-  text-align: center;
-  text-wrap: pretty;
-}
-.gift-hint::before {
-  margin-right: 7px;
-  color: var(--gold);
-  content: "✦";
-  font-size: .82em;
-  text-shadow: 0 0 10px rgba(243, 204, 125, .7);
-}
-
 .view-hint { color: rgba(255, 249, 231, .46); font-size: 9px; }
 .status-row { color: rgba(235, 240, 222, .58); font-size: 9px; }
 
@@ -271,8 +253,6 @@
   touch-action: manipulation;
   transition: opacity .6s ease;
 }
-.gift-hotspot::after { padding: 6px 10px; font-size: 9px; }
-
 .letter-slot { max-width: min(398px, 100%); }
 .final-message {
   font-size: 13.5px;
@@ -323,7 +303,6 @@
   .music-status { margin-top: 5px; }
   .hero-meta { margin-top: 14px; font-size: 8px; letter-spacing: .14em; }
   .gift-progress { margin-top: 10px; }
-  .gift-hint { margin-top: 7px; font-size: 10px; }
   .tree-stage {
     height: 54svh;
     padding: 0 0 1vh;
@@ -357,7 +336,6 @@
   .sound-toggle,
   .replay { font-size: 9.5px; }
   .gift-progress { font-size: 11px; }
-  .gift-hint { margin-top: 7px; font-size: 10px; letter-spacing: .08em; }
   .status-row { font-size: 8px; }
   .final-message { font-size: 12.5px; line-height: 2; letter-spacing: .05em; }
 }
@@ -397,7 +375,6 @@
 .music-status { color: rgba(248, 243, 233, .82); font-size: 11.5px; }
 .music-volume-value { min-width: 27px; color: rgba(248, 243, 233, .78); font-size: 10.5px; }
 .gift-progress { color: rgba(248, 243, 233, .9); font-size: 12px; }
-.gift-hint { color: rgba(245, 226, 181, .92); font-size: 11.5px; }
 .status-row { color: rgba(235, 240, 222, .7); font-size: 11px; letter-spacing: .12em; }
 .signature { color: rgba(255, 249, 231, .32); font-size: 8px; }
 .skip-intro { min-height: 36px; font-size: 10px; }
@@ -443,6 +420,38 @@
 #gift-04 .gift-star { animation-delay: 2.6s; }
 #gift-05 .gift-star { animation-delay: 3.4s; }
 #gift-06 .gift-star { animation-delay: 4.2s; }
+
+/* 首次引导：只指一份最靠前的未拆礼物，点开任意一份后立即收起。 */
+.gift-arrow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  width: 26px;
+  height: 40px;
+  color: #ffe8a8;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+  filter: drop-shadow(0 0 9px rgba(243, 204, 125, .5));
+  transition: opacity .35s ease;
+}
+.gift-arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gift-hotspot.is-guided .gift-arrow {
+  opacity: 1;
+  pointer-events: auto;
+  animation: giftArrowNudge 1.5s ease-in-out infinite;
+}
+.gift-hotspot.is-opened .gift-arrow { display: none; }
+
+@keyframes giftArrowNudge {
+  0%, 100% { transform: translate(-50%, 0); opacity: .72; }
+  50% { transform: translate(-50%, 5px); opacity: 1; }
+}
 
 @keyframes giftTwinkle {
   0%, 6%, 100% { opacity: 0; transform: translateY(2px) scale(.55) rotate(0deg); }
@@ -549,9 +558,9 @@
   .skip-intro { min-height: 34px; padding: 0 12px; font-size: 9.5px; }
   .music-status { font-size: 11.5px; }
   .gift-progress { margin-top: 10px; font-size: 12px; }
-  .gift-hint { font-size: 11px; }
   .status-row { font-size: 11px; }
   .gift-star { font-size: 11px; }
+  .gift-arrow { width: 24px; height: 37px; }
   .gift-dialog-kicker { font-size: 10px; }
   .gift-dialog-message { font-size: 13px; line-height: 1.95; letter-spacing: .08em; }
   .gift-dialog-progress { font-size: 11px; }
@@ -564,4 +573,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gift-star { animation: none; }
+  .gift-hotspot.is-guided .gift-arrow { animation: none; opacity: 1; }
 }
