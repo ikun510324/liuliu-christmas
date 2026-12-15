@@ -1408,3 +1408,58 @@ html.gift-opening .grand-frame::after,
 html.gift-opening .pointer-light {
   animation-play-state: paused !important;
 }
+
+/* --------------------------------------------------------------------------
+   Christmas V2.2.1: final envelope — auto-open without paying first-open cost
+   -------------------------------------------------------------------------- */
+/* Once the sixth gift is opened, keep the closed finale dialog invisibly laid
+   out in WeChat so the timed reveal reuses its computed styles and box tree.
+   It cannot paint, receive touches, or enter the accessibility tree. */
+.wechat-webview .finale-ready .finale-dialog:not([open]) {
+  position: fixed !important;
+  inset: 0 !important;
+  display: grid !important;
+  margin: auto !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.wechat-webview .finale-dialog[open] { animation: none !important; }
+.wechat-webview .finale-card {
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .42), inset 0 0 24px rgba(216, 184, 120, .03);
+}
+
+/* In WeChat, keep the envelope motion on transform/opacity. The desktop
+   version grows the paper by animating grid rows and padding (layout every
+   frame); here the paper opens in one layout step and fades/slides in. */
+@media (prefers-reduced-motion: no-preference) {
+  .wechat-webview .finale-dialog .envelope {
+    transition: transform .44s var(--ease) !important;
+  }
+  .wechat-webview .finale-dialog .envelope-letter {
+    transition: opacity .2s ease, transform .48s cubic-bezier(.2, .76, .25, 1) !important;
+  }
+  .wechat-webview .finale-dialog .envelope-flap {
+    transition: transform .48s cubic-bezier(.2, .76, .25, 1) !important;
+  }
+  .wechat-webview .finale-dialog .envelope-seal {
+    transition: opacity .22s ease, transform .34s cubic-bezier(.2, .8, .25, 1) !important;
+  }
+  .wechat-webview .finale-dialog .envelope-hint {
+    transition: opacity .2s ease !important;
+  }
+  .wechat-webview .letter-slot {
+    transition: opacity .22s ease !important;
+  }
+  .wechat-webview .final-message {
+    padding-top: 0;
+    transition: none !important;
+  }
+  .wechat-webview .letter-slot.is-visible .final-message { padding-top: 18px; }
+  .wechat-webview .final-message.is-visible { animation-duration: .42s !important; }
+  .wechat-webview .final-message.is-visible p { animation-duration: .3s !important; }
+  .wechat-webview .final-message.is-visible p:nth-child(1) { animation-delay: .02s !important; }
+  .wechat-webview .final-message.is-visible p:nth-child(2) { animation-delay: .06s !important; }
+  .wechat-webview .final-message.is-visible p:nth-child(3) { animation-delay: .1s !important; }
+  .wechat-webview .final-message.is-visible p:nth-child(4) { animation-delay: .28s !important; }
+}
