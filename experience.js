@@ -3,35 +3,6 @@
   const finaleDialog = document.getElementById("finale-dialog");
   if (!giftDialog || !finaleDialog) return;
 
-  function addDialogFallback(dialog) {
-    if (typeof dialog.showModal === "function" && typeof dialog.close === "function") return;
-    dialog.showModal = function showModalFallback() {
-      this.__previousFocus = document.activeElement;
-      this.setAttribute("open", "");
-      this.setAttribute("aria-modal", "true");
-      this.classList.add("is-fallback-open");
-      const focusTarget = this.querySelector("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
-      if (focusTarget) focusTarget.focus();
-    };
-    dialog.close = function closeFallback() {
-      if (!this.open) return;
-      this.removeAttribute("open");
-      this.removeAttribute("aria-modal");
-      this.classList.remove("is-fallback-open");
-      this.dispatchEvent(new Event("close"));
-      if (this.__previousFocus && typeof this.__previousFocus.focus === "function") this.__previousFocus.focus();
-    };
-  }
-
-  addDialogFallback(giftDialog);
-  addDialogFallback(finaleDialog);
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    const fallback = document.querySelector("dialog.is-fallback-open");
-    if (fallback) fallback.close();
-  });
-
   const giftButtons = Array.from(document.querySelectorAll(".gift-hotspot"));
   const finaleTrigger = document.getElementById("finale-trigger");
   const envelope = document.getElementById("final-envelope");
@@ -50,7 +21,7 @@
   function openFinale() {
     if (!allGiftsOpened() || finaleDialog.open) return;
     // 如果收礼人正拆看另一份礼物或确认重新开始，就把最后一封信再留一拍。
-    if (giftDialog.open || document.querySelector(".reset-dialog[open]")) return;
+    if (giftDialog.open || document.querySelector(".reset-dialog[open], .star-dialog[open]")) return;
     window.clearTimeout(finaleTimer);
     finaleShown = true;
     document.body.classList.add("finale-ready");
@@ -68,23 +39,22 @@
     document.dispatchEvent(new CustomEvent("christmas:finale-close"));
   });
 
-  giftButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      if (!allGiftsOpened()) return;
-      if (finaleTrigger) finaleTrigger.hidden = false;
-    });
-  });
-
   function offerFinale() {
     if (!allGiftsOpened()) return;
     if (finaleTrigger) finaleTrigger.hidden = false;
     if (finaleShown) return;
     window.clearTimeout(finaleTimer);
     // 留一拍给收礼人看一眼完整点亮的圣诞树，再打开最后的信。
-    finaleTimer = window.setTimeout(openFinale, 1800);
+    finaleTimer = window.setTimeout(
+      openFinale,
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 800 : 2800
+    );
   }
 
   giftDialog.addEventListener("close", offerFinale);
+  document.addEventListener("christmas:star-close", () => {
+    if (allGiftsOpened() && !finaleDialog.open) offerFinale();
+  });
   if (finaleTrigger) finaleTrigger.addEventListener("click", openFinale);
 
   document.querySelectorAll(".finale-dialog").forEach((dialog) => {

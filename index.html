@@ -1967,7 +1967,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="polish.css?v=18">
+  <link rel="stylesheet" href="polish.css?v=19">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -2110,6 +2110,11 @@
         <button class="gift-hotspot" type="button" id="gift-04" data-gift="3" aria-label="打开挂在树上的第四份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span><span class="gift-arrow" aria-hidden="true"><span class="gift-arrow-text">点我</span><svg viewBox="0 0 64 64" fill="none"><path d="M57 6C50 25 41 37 18 48" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M34 44L15 49L19 31" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
         <button class="gift-hotspot" type="button" id="gift-05" data-gift="4" aria-label="打开挂在树上的第五份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span><span class="gift-arrow" aria-hidden="true"><span class="gift-arrow-text">点我</span><svg viewBox="0 0 64 64" fill="none"><path d="M57 6C50 25 41 37 18 48" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M34 44L15 49L19 31" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
         <button class="gift-hotspot" type="button" id="gift-06" data-gift="5" aria-label="打开挂在树上的第六份祝福" disabled><span class="gift-star" aria-hidden="true">✦</span><span class="gift-arrow" aria-hidden="true"><span class="gift-arrow-text">点我</span><svg viewBox="0 0 64 64" fill="none"><path d="M57 6C50 25 41 37 18 48" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M34 44L15 49L19 31" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <button class="seventh-star" id="seventh-star" type="button" hidden aria-label="打开第七颗星的额外祝福">
+          <span class="seventh-star-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none"><path d="M32 5l7.6 19.4L59 32l-19.4 7.6L32 59l-7.6-19.4L5 32l19.4-7.6z" fill="currentColor"/></svg>
+          </span>
+        </button>
       </div>
 
       <div class="final-flourish" aria-hidden="true"></div>
@@ -2129,6 +2134,7 @@
 
   <dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-dialog-title" aria-describedby="gift-dialog-message">
     <div class="gift-card">
+      <div class="gift-particles" id="gift-particles" aria-hidden="true"></div>
       <button class="gift-close" type="button" aria-label="关闭祝福">×</button>
       <div class="gift-dialog-icon" aria-hidden="true">✦</div>
       <p class="gift-dialog-kicker" id="gift-dialog-kicker">A wish for Liuliu</p>
@@ -2178,9 +2184,106 @@
     </div>
   </dialog>
 
+  <dialog class="star-dialog" id="star-dialog" aria-labelledby="star-dialog-title" aria-describedby="star-dialog-message">
+    <div class="star-card">
+      <button class="gift-close star-close" type="button" aria-label="关闭第七颗星的祝福">×</button>
+      <div class="gift-dialog-icon star-dialog-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none"><path d="M32 5l7.6 19.4L59 32l-19.4 7.6L32 59l-7.6-19.4L5 32l19.4-7.6z" fill="currentColor"/></svg>
+      </div>
+      <p class="gift-dialog-kicker">One more little star</p>
+      <h2 id="star-dialog-title" tabindex="-1">第七颗星</h2>
+      <p class="star-dialog-message" id="star-dialog-message">这颗星星没有挂在树上，也不在任何一份清单里。它只想悄悄对你说：愿你的每一个普通日子，都有一点点值得期待的小惊喜。</p>
+      <p class="star-signoff">—— 砹醌</p>
+    </div>
+  </dialog>
+
   <script>
     (() => {
       const TAU = Math.PI * 2;
+
+      // 浏览器不支持原生 <dialog> 时，补齐打开、关闭、Esc 与焦点管理。
+      function installDialogFallback(dialog) {
+        if (!dialog) return;
+        if (typeof dialog.showModal === "function" && typeof dialog.close === "function") return;
+        const focusableSelector = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+        if (!("open" in dialog)) {
+          try {
+            Object.defineProperty(dialog, "open", {
+              configurable: true,
+              get() { return this.hasAttribute("open"); },
+              set(value) { if (value) this.setAttribute("open", ""); else this.removeAttribute("open"); }
+            });
+          } catch {
+            // 某些旧浏览器不允许补属性，下面的打开状态判断仍基于 open 属性。
+          }
+        }
+        let previousFocus = null;
+        let keydownHandler = null;
+        const closeFallback = function closeFallback() {
+          if (!this.hasAttribute("open")) return;
+          this.removeAttribute("open");
+          this.removeAttribute("aria-modal");
+          this.classList.remove("is-fallback-open");
+          document.documentElement.classList.remove("dialog-fallback-open");
+          if (keydownHandler) {
+            this.removeEventListener("keydown", keydownHandler);
+            keydownHandler = null;
+          }
+          this.dispatchEvent(new Event("close"));
+          if (previousFocus && typeof previousFocus.focus === "function") {
+            try {
+              previousFocus.focus({ preventScroll: true });
+            } catch {
+              previousFocus.focus();
+            }
+          }
+          previousFocus = null;
+        };
+        dialog.close = closeFallback;
+        dialog.showModal = function showModalFallback() {
+          if (this.hasAttribute("open")) return;
+          previousFocus = document.activeElement;
+          this.setAttribute("open", "");
+          this.setAttribute("aria-modal", "true");
+          this.classList.add("is-fallback-open");
+          document.documentElement.classList.add("dialog-fallback-open");
+          keydownHandler = (event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              closeFallback.call(this);
+              return;
+            }
+            if (event.key !== "Tab") return;
+            const focusables = [...this.querySelectorAll(focusableSelector)]
+              .filter((element) => !element.hidden && element.getClientRects().length > 0);
+            if (!focusables.length) {
+              event.preventDefault();
+              return;
+            }
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            const focusInside = this.contains(document.activeElement);
+            if (event.shiftKey && (document.activeElement === first || !focusInside)) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !focusInside)) {
+              event.preventDefault();
+              first.focus();
+            }
+          };
+          this.addEventListener("keydown", keydownHandler);
+          const focusTarget = this.querySelector("[autofocus]") || this.querySelector(focusableSelector) || this;
+          if (focusTarget && typeof focusTarget.focus === "function") {
+            try {
+              focusTarget.focus({ preventScroll: true });
+            } catch {
+              focusTarget.focus();
+            }
+          }
+        };
+      }
+      document.querySelectorAll("dialog").forEach(installDialogFallback);
+
       const canvas = document.getElementById("tree-canvas");
       const ctx = canvas.getContext("2d");
       const art = document.getElementById("tree-art");
@@ -2228,6 +2331,7 @@
       const giftDialogProgress = document.getElementById("gift-dialog-progress");
       const giftDialogIcon = document.querySelector(".gift-dialog-icon");
       const giftClose = document.querySelector(".gift-close");
+      const giftParticleLayer = document.getElementById("gift-particles");
       const giftButtons = [...document.querySelectorAll(".gift-hotspot")];
       const giftProgressTrack = document.querySelector(".gift-progress-track");
       const giftProgressFill = document.getElementById("gift-progress-fill");
@@ -2237,10 +2341,16 @@
       const resetDialog = document.getElementById("reset-dialog");
       const resetCancelButton = document.getElementById("reset-cancel");
       const resetConfirmButton = document.getElementById("reset-confirm");
+      const seventhStar = document.getElementById("seventh-star");
+      const starDialog = document.getElementById("star-dialog");
+      const starClose = document.querySelector(".star-close");
+      const starDialogTitle = document.getElementById("star-dialog-title");
       const openedGifts = new Set();
       let introComplete = reduceMotion;
       let giftsReady = false;
-      let giftReadyTimer = 0;
+      let introTimer = 0;
+      // 开场：星星 → 星光 → 树逐层点亮 → 标题；完整动画时长与 polish.css 中的标题延迟对应。
+      const INTRO_SEQUENCE_MS = 7000;
 
       // 现在保持轻快、朋友式的祝福；等关系更近，再换成只有你们知道的细节。
       const giftMessages = [
@@ -2250,6 +2360,45 @@
         { id: "gift-04", title: "温柔且有力量", message: "愿你被世界温柔以待，也有自己的节奏与方向；不必事事完美，只要始终忠于自己。" },
         { id: "gift-05", title: "健康快乐", message: "愿你睡得安稳、吃得香甜；累的时候能好好休息，开心的时候有人一起分享。" },
         { id: "gift-06", title: "永远闪闪发光", message: "愿你在自己的节奏里慢慢发光，不必着急，也常常开心；愿你的每一个好消息，都有人真心为你鼓掌。" }
+      ];
+      // 六份礼物各自的图标、粒子颜色与运动方式，对应 CSS 里的 data-theme。
+      const giftThemes = [
+        {
+          icon: '<svg viewBox="0 0 64 64" fill="none"><path d="M32 6l7.4 18.6L58 32l-18.6 7.4L32 58l-7.4-18.6L6 32l18.6-7.4z" fill="currentColor"/></svg>',
+          colors: ["#fff3c4", "#f3cc7d", "#ffffff", "#e8c778"],
+          shape: "star",
+          motion: "burst"
+        },
+        {
+          icon: '<svg viewBox="0 0 64 64" fill="none"><circle cx="18" cy="22" r="4" fill="currentColor"/><circle cx="46" cy="18" r="3" fill="currentColor"/><circle cx="48" cy="46" r="4.5" fill="currentColor"/><circle cx="20" cy="46" r="3" fill="currentColor"/><path d="M32 24l2.8 6.6L41.4 33.4l-6.6 2.8L32 42.8l-2.8-6.6L22.6 33.4l6.6-2.8z" fill="currentColor"/></svg>',
+          colors: ["#ffe7b8", "#ffb36b", "#ffd08a", "#f6d692"],
+          shape: "dot",
+          motion: "rise"
+        },
+        {
+          icon: '<svg viewBox="0 0 64 64" fill="none"><circle cx="44" cy="20" r="7" fill="currentColor"/><path d="M37 27L15 49" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M28 38l-9-2M38 28l-2-9M33 44L22 44M44 33l0-11" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" opacity=".7"/></svg>',
+          colors: ["#d8ecff", "#b8dcff", "#fff0b8", "#f3cc7d"],
+          shape: "streak",
+          motion: "streak"
+        },
+        {
+          icon: '<svg viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="18" rx="8" ry="13" stroke="currentColor" stroke-width="2.3"/><ellipse cx="32" cy="46" rx="8" ry="13" stroke="currentColor" stroke-width="2.3"/><ellipse cx="18" cy="32" rx="13" ry="8" stroke="currentColor" stroke-width="2.3"/><ellipse cx="46" cy="32" rx="13" ry="8" stroke="currentColor" stroke-width="2.3"/><circle cx="32" cy="32" r="4" fill="currentColor"/></svg>',
+          colors: ["#ffd6c9", "#ffe5b7", "#ffb7c8", "#f3cc7d"],
+          shape: "petal",
+          motion: "drift"
+        },
+        {
+          icon: '<svg viewBox="0 0 64 64" fill="none"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M32 8v48M10.4 20l43.2 24M53.6 20L10.4 44"/><path d="M32 15l-6-6M32 15l6-6M32 49l-6 6M32 49l6 6M19 26l-8-2M19 26l-2-8M45 38l8 2M45 38l2 8M45 26l8-2M45 26l2-8M19 38l-8 2M19 38l-2 8"/></g></svg>',
+          colors: ["#ffffff", "#dbeaff", "#ffe9b3", "#cfe5ff"],
+          shape: "dot",
+          motion: "snow"
+        },
+        {
+          icon: '<svg viewBox="0 0 64 64" fill="none"><path d="M32 4l5.2 13.6L48 8l-5.4 13.8L56 27l-13.4 5L56 37l-13.4 5.4L48 56l-10.8-9.2L32 60l-5.2-13.2L16 56l5.4-13.6L8 37l13.4-5L8 27l13.4-5.2L16 8l10.8 9.6z" fill="currentColor"/></svg>',
+          colors: ["#fff3c4", "#ffe39b", "#f3cc7d", "#ffcf99", "#b9e9cb"],
+          shape: "star",
+          motion: "spark"
+        }
       ];
       const giftOrdinals = ["一", "二", "三", "四", "五", "六"];
       function updateGiftButtonLabel(button, index) {
@@ -2461,6 +2610,80 @@
         if (!button) return;
         giftGuide.index = bestIndex;
         button.classList.add("is-guided");
+      }
+
+      let seventhStarRevealed = false;
+      let treeFinaleActive = false;
+      let treeFinaleStart = 0;
+      let treeFinaleSparks = [];
+      let treeFinaleCleanupTimer = 0;
+      let seventhStarRevealTimer = 0;
+      let treeFinaleDone = false;
+
+      function revealSeventhStar() {
+        if (!seventhStar || seventhStarRevealed) return;
+        seventhStarRevealed = true;
+        seventhStar.hidden = false;
+        seventhStar.disabled = false;
+        window.requestAnimationFrame(() => seventhStar.classList.add("is-unlocked"));
+      }
+
+      function hideSeventhStar() {
+        if (!seventhStar) return;
+        seventhStarRevealed = false;
+        seventhStar.classList.remove("is-unlocked");
+        seventhStar.hidden = true;
+        seventhStar.disabled = true;
+        if (starDialog && starDialog.open) starDialog.close();
+      }
+
+      function buildFinaleSparks() {
+        const colors = ["#fff5cf", "#ffe19a", "#ffd28a", "#d7f3df", "#d3ebff"];
+        const count = lowPerformance ? 28 : 56;
+        treeFinaleSparks = Array.from({ length: count }, (_, index) => ({
+          angle: range(0, TAU),
+          height: range(.1, .95),
+          radius: range(.55, 1.15),
+          delay: range(0, 1.05),
+          rise: range(12, 60),
+          size: range(.8, 2.4),
+          color: colors[index % colors.length],
+          twinkle: range(0, TAU)
+        }));
+      }
+
+      function startTreeFinale() {
+        if (treeFinaleDone) return;
+        treeFinaleDone = true;
+        if (reduceMotion) {
+          revealSeventhStar();
+          return;
+        }
+        const treeStage = document.querySelector(".tree-stage");
+        if (treeStage) treeStage.classList.add("is-celebrating");
+        treeFinaleStart = performance.now();
+        treeFinaleActive = true;
+        buildFinaleSparks();
+        queueTreeFrame();
+        window.clearTimeout(seventhStarRevealTimer);
+        seventhStarRevealTimer = window.setTimeout(revealSeventhStar, 900);
+        window.clearTimeout(treeFinaleCleanupTimer);
+        treeFinaleCleanupTimer = window.setTimeout(() => {
+          treeFinaleActive = false;
+          treeFinaleSparks = [];
+          if (treeStage) treeStage.classList.remove("is-celebrating");
+        }, 2800);
+      }
+
+      function resetTreeFinale() {
+        treeFinaleDone = false;
+        treeFinaleActive = false;
+        treeFinaleSparks = [];
+        window.clearTimeout(treeFinaleCleanupTimer);
+        window.clearTimeout(seventhStarRevealTimer);
+        const treeStage = document.querySelector(".tree-stage");
+        if (treeStage) treeStage.classList.remove("is-celebrating");
+        hideSeventhStar();
       }
 
       function surfaceRadius(heightFraction, factor = 1) {
@@ -3885,6 +4108,102 @@
         bursts = active;
       }
 
+      function drawTreeFinale(now) {
+        if (!treeFinaleActive) return;
+        const t = (now - treeFinaleStart) / 1000;
+        if (t < 0 || t > 2.7) return;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        // 从树根向树顶扫过的金色光波。
+        const waveProgress = clamp(t / 1.65);
+        const easedWave = easeInOut(waveProgress);
+        const waveY = ART.base - ART.height * easedWave;
+        const waveRadius = Math.max(42, surfaceRadius(Math.max(0, 1 - easedWave), 1.2));
+        const waveAlpha = Math.sin(waveProgress * Math.PI) * .24;
+        if (waveAlpha > .002) {
+          const glow = ctx.createRadialGradient(ART.cx, waveY, 8, ART.cx, waveY, waveRadius * 1.12);
+          glow.addColorStop(0, `rgba(255, 246, 207, ${waveAlpha})`);
+          glow.addColorStop(.45, `rgba(255, 220, 140, ${waveAlpha * .46})`);
+          glow.addColorStop(1, "rgba(255, 220, 140, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.ellipse(ART.cx, waveY, waveRadius * 1.16, waveRadius * .36, 0, 0, TAU);
+          ctx.fill();
+
+          const ring = ctx.createLinearGradient(ART.cx - waveRadius, 0, ART.cx + waveRadius, 0);
+          ring.addColorStop(0, "rgba(255, 226, 152, 0)");
+          ring.addColorStop(.5, `rgba(255, 251, 230, ${waveAlpha * 1.55})`);
+          ring.addColorStop(1, "rgba(255, 226, 152, 0)");
+          ctx.strokeStyle = ring;
+          ctx.lineWidth = 1.2 + waveAlpha * 5;
+          ctx.beginPath();
+          ctx.ellipse(ART.cx, waveY, waveRadius * 1.1, waveRadius * .17, 0, 0, TAU);
+          ctx.stroke();
+        }
+
+        // 树顶星星在光波抵达时额外亮一次。
+        const starTime = t - .88;
+        if (starTime > 0 && starTime < 1.55) {
+          const st = clamp(starTime / 1.55);
+          const starAlpha = Math.sin(st * Math.PI) * .52;
+          const starRadius = 70 + easeOut(st) * 185;
+          const glow = ctx.createRadialGradient(ART.cx, ART.apex - 2, 0, ART.cx, ART.apex - 2, starRadius);
+          glow.addColorStop(0, `rgba(255, 250, 226, ${starAlpha})`);
+          glow.addColorStop(.24, `rgba(255, 230, 158, ${starAlpha * .5})`);
+          glow.addColorStop(1, "rgba(255, 230, 158, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(ART.cx, ART.apex - 2, starRadius, 0, TAU);
+          ctx.fill();
+          ctx.save();
+          ctx.translate(ART.cx, ART.apex - 2);
+          ctx.rotate(Math.sin(t * .8) * .1);
+          ctx.strokeStyle = `rgba(255, 239, 184, ${starAlpha * .85})`;
+          ctx.lineWidth = 1.3;
+          for (let i = 0; i < 12; i++) {
+            const angle = i / 12 * TAU + .2;
+            const inner = 24;
+            const outer = 60 + easeOut(st) * (i % 3 === 0 ? 160 : 90);
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
+            ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        treeFinaleSparks.forEach((spark) => {
+          const age = t - spark.delay;
+          if (age <= 0 || age > 1.75) return;
+          const progress = clamp(age / 1.75);
+          const eased = easeOut(progress);
+          const angle = spark.angle + eased * .52;
+          const radius = surfaceRadius(spark.height, spark.radius) * (.9 + eased * .12);
+          const x = ART.cx + Math.cos(angle) * radius;
+          const y = ART.base - spark.height * ART.height + spark.rise * eased - Math.sin(progress * Math.PI) * 16;
+          const alpha = Math.sin(progress * Math.PI) * .9;
+          const twinkle = .72 + .28 * Math.sin(t * 4 + spark.twinkle);
+          ctx.fillStyle = spark.color;
+          ctx.globalAlpha = alpha * twinkle;
+          ctx.beginPath();
+          ctx.arc(x, y, spark.size, 0, TAU);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          if (spark.size > 1.65) {
+            ctx.strokeStyle = `rgba(255, 246, 205, ${alpha * .55})`;
+            ctx.lineWidth = .6;
+            ctx.beginPath();
+            ctx.moveTo(x - spark.size * 2.4, y);
+            ctx.lineTo(x + spark.size * 2.4, y);
+            ctx.moveTo(x, y - spark.size * 2.4);
+            ctx.lineTo(x, y + spark.size * 2.4);
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+      }
+
       let treeStart = performance.now();
       let rotation = 0;
       let idleRotation = 0;
@@ -3948,6 +4267,7 @@
           drawStarBloom(elapsed);
           drawStarDust(elapsed);
           drawBursts(elapsed);
+          drawTreeFinale(now);
           updateReadout(elapsed);
           syncGiftHotspots();
         }
@@ -3975,7 +4295,6 @@
           lastStatus = status;
         }
 
-        if (!introComplete && elapsed >= 5.15) completeIntro();
       }
 
       let dragWidth = 1;
@@ -4035,7 +4354,6 @@
       }
 
       function markGiftsReady() {
-        window.clearTimeout(giftReadyTimer);
         giftsReady = true;
         giftButtons.forEach((button) => {
           button.disabled = false;
@@ -4043,20 +4361,26 @@
         });
         syncGiftHotspots();
         updateGiftGuide();
+        if (openedGifts.size === giftMessages.length) revealSeventhStar();
+        else if (!treeFinaleDone) hideSeventhStar();
       }
 
-      function scheduleGiftReady() {
-        window.clearTimeout(giftReadyTimer);
-        giftsReady = reduceMotion;
+      function scheduleIntroEnd() {
+        window.clearTimeout(introTimer);
         if (reduceMotion) {
+          completeIntro();
           markGiftsReady();
           return;
         }
-        giftReadyTimer = window.setTimeout(markGiftsReady, 3750);
+        introTimer = window.setTimeout(() => {
+          completeIntro();
+          markGiftsReady();
+        }, INTRO_SEQUENCE_MS);
       }
 
       function skipIntro() {
         if (introComplete) return;
+        window.clearTimeout(introTimer);
         treeStart = performance.now() - 7000;
         lastTreeFrame = performance.now();
         lastTreePaint = 0;
@@ -4101,6 +4425,7 @@
       function restartTree() {
         if (openedGifts.size > 0) clearGiftProgress();
         treeStart = performance.now();
+        skyStart = performance.now();
         lastTreeFrame = performance.now();
         lastTreePaint = 0;
         rotation = 0;
@@ -4113,6 +4438,8 @@
         manualControlUntil = 0;
         bursts = [];
         clearGiftGuide();
+        clearGiftParticles();
+        resetTreeFinale();
         introComplete = reduceMotion;
         syncIntroControls();
         giftsReady = false;
@@ -4121,7 +4448,7 @@
           button.disabled = true;
         });
         updateGiftProgress();
-        scheduleGiftReady();
+        scheduleIntroEnd();
         queueTreeFrame();
       }
 
@@ -4151,13 +4478,112 @@
       replayButton.addEventListener("click", requestRestart);
       if (skipIntroButton) skipIntroButton.addEventListener("click", skipIntro);
 
-      function showBlessing(title, kicker, message, progress) {
+      let giftParticleTimer = 0;
+      function clearGiftParticles() {
+        window.clearTimeout(giftParticleTimer);
+        if (giftParticleLayer) giftParticleLayer.replaceChildren();
+      }
+
+      function spawnGiftParticles(index) {
+        if (!giftParticleLayer) return;
+        clearGiftParticles();
+        if (reduceMotion) return;
+        const theme = giftThemes[index % giftThemes.length];
+        const count = lowPerformance ? 10 : 18;
+        for (let i = 0; i < count; i++) {
+          const particle = document.createElement("i");
+          const color = theme.colors[Math.floor(Math.random() * theme.colors.length)];
+          let x, y, dx, dy, duration, delay, size, scale = 1, rotation = 0;
+          if (theme.motion === "burst" || theme.motion === "spark") {
+            const angle = (i / count) * TAU + (Math.random() - .5) * .8;
+            const distance = (theme.motion === "spark" ? 90 : 70) + Math.random() * 120;
+            x = 50;
+            y = theme.motion === "spark" ? 38 : 32;
+            dx = Math.cos(angle) * distance;
+            dy = Math.sin(angle) * distance * .6 - (theme.motion === "spark" ? 10 : 0);
+            duration = .95 + Math.random() * .65;
+            delay = Math.random() * .16;
+            size = 3.5 + Math.random() * 4.5;
+            scale = .65 + Math.random() * .5;
+            rotation = Math.random() * 200 - 100;
+          } else if (theme.motion === "rise") {
+            x = 8 + Math.random() * 84;
+            y = 68 + Math.random() * 28;
+            dx = (Math.random() - .5) * 44;
+            dy = -(110 + Math.random() * 150);
+            duration = 1.2 + Math.random() * .7;
+            delay = Math.random() * .28;
+            size = 4 + Math.random() * 4;
+            scale = .8 + Math.random() * .4;
+            rotation = Math.random() * 90 - 45;
+          } else if (theme.motion === "streak") {
+            x = 72 + Math.random() * 32;
+            y = 15 + Math.random() * 34;
+            dx = -(190 + Math.random() * 150);
+            dy = 110 + Math.random() * 120;
+            duration = .75 + Math.random() * .6;
+            delay = Math.random() * .3;
+            size = 3 + Math.random() * 2.5;
+            scale = .8;
+            rotation = -28 - Math.random() * 18;
+          } else if (theme.motion === "drift") {
+            x = Math.random() * 100;
+            y = 12 + Math.random() * 30;
+            dx = (Math.random() - .5) * 90;
+            dy = 80 + Math.random() * 170;
+            duration = 1.4 + Math.random() * .8;
+            delay = Math.random() * .3;
+            size = 5 + Math.random() * 4;
+            scale = .8 + Math.random() * .4;
+            rotation = Math.random() * 240 - 120;
+          } else if (theme.motion === "snow") {
+            x = Math.random() * 100;
+            y = -8 + Math.random() * 10;
+            dx = (Math.random() - .5) * 56;
+            dy = 150 + Math.random() * 170;
+            duration = 1.7 + Math.random() * .9;
+            delay = Math.random() * .25;
+            size = 3 + Math.random() * 3.5;
+            scale = .8 + Math.random() * .35;
+            rotation = Math.random() * 180;
+          } else {
+            x = 50;
+            y = 50;
+            dx = 0;
+            dy = 0;
+            duration = 1;
+            delay = 0;
+            size = 4;
+          }
+          particle.dataset.shape = theme.shape;
+          particle.style.setProperty("--x", x + "%");
+          particle.style.setProperty("--y", y + "%");
+          particle.style.setProperty("--dx", dx.toFixed(1) + "px");
+          particle.style.setProperty("--dy", dy.toFixed(1) + "px");
+          particle.style.setProperty("--size", size.toFixed(2) + "px");
+          particle.style.setProperty("--color", color);
+          particle.style.setProperty("--glow", color + "80");
+          particle.style.setProperty("--duration", duration.toFixed(2) + "s");
+          particle.style.setProperty("--delay", delay.toFixed(2) + "s");
+          particle.style.setProperty("--scale", scale.toFixed(2));
+          particle.style.setProperty("--rot", rotation.toFixed(0) + "deg");
+          giftParticleLayer.appendChild(particle);
+        }
+        giftParticleTimer = window.setTimeout(() => {
+          if (giftParticleLayer) giftParticleLayer.replaceChildren();
+        }, 3000);
+      }
+
+      function showBlessing(title, kicker, message, progress, index) {
         giftDialogKicker.textContent = kicker;
         giftDialogTitle.textContent = title;
         giftDialogMessage.textContent = message;
         giftDialogProgress.textContent = progress;
-        giftDialogIcon.textContent = "✦";
+        const theme = giftThemes[index % giftThemes.length];
+        giftDialog.dataset.theme = String(index + 1);
+        giftDialogIcon.innerHTML = theme.icon;
         if (!giftDialog.open) giftDialog.showModal();
+        spawnGiftParticles(index);
         window.requestAnimationFrame(() => {
           try {
             giftDialogTitle.focus({ preventScroll: true });
@@ -4189,7 +4615,8 @@
           gift.title,
           "给六六的第 " + String(index + 1).padStart(2, "0") + " 份祝福",
           gift.message,
-          progress
+          progress,
+          index
         );
       }
 
@@ -4286,8 +4713,43 @@
       giftDialog.addEventListener("click", (event) => {
         if (event.target === giftDialog) giftDialog.close();
       });
+      giftDialog.addEventListener("close", () => {
+        clearGiftParticles();
+        if (openedGifts.size === giftMessages.length) startTreeFinale();
+      });
 
-      scheduleGiftReady();
+      function openStarDialog() {
+        if (!sevenStarGuard()) return;
+        starDialog.showModal();
+        window.requestAnimationFrame(() => {
+          try {
+            starDialogTitle.focus({ preventScroll: true });
+          } catch {
+            starDialogTitle.focus();
+          }
+        });
+      }
+      function sevenStarGuard() {
+        return Boolean(seventhStar && !seventhStar.hidden && starDialog && !starDialog.open);
+      }
+      if (seventhStar) {
+        seventhStar.addEventListener("pointerdown", (event) => event.stopPropagation());
+        seventhStar.addEventListener("click", (event) => {
+          event.stopPropagation();
+          openStarDialog();
+        });
+      }
+      if (starClose) starClose.addEventListener("click", () => starDialog.close());
+      if (starDialog) {
+        starDialog.addEventListener("click", (event) => {
+          if (event.target === starDialog) starDialog.close();
+        });
+        starDialog.addEventListener("close", () => {
+          document.dispatchEvent(new CustomEvent("christmas:star-close"));
+        });
+      }
+
+      scheduleIntroEnd();
 
       // Background: deep-space stars, drifting snow and a few fireflies.
       let skyW = 0;
@@ -4317,7 +4779,8 @@
           radius: range(.25, 1.15),
           alpha: range(.08, .6),
           phase: random() * TAU,
-          speed: range(.35, 1.2)
+          speed: range(.35, 1.2),
+          appear: range(0, 1.5)
         }));
         snow = Array.from({ length: snowCount }, () => ({
           x: random() * skyW,
@@ -4351,7 +4814,8 @@
 
           skyStars.forEach((star) => {
             const shimmer = reduceMotion ? .5 : .5 + .5 * Math.sin(elapsed * star.speed + star.phase);
-            skyCtx.fillStyle = "rgba(255, 247, 216, " + star.alpha * (.32 + shimmer * .68) + ")";
+            const reveal = reduceMotion ? 1 : easeOut(clamp((elapsed - star.appear) / .9));
+            skyCtx.fillStyle = "rgba(255, 247, 216, " + star.alpha * (.32 + shimmer * .68) * reveal + ")";
             skyCtx.beginPath();
             skyCtx.arc(star.x, star.y, star.radius, 0, TAU);
             skyCtx.fill();
@@ -4420,6 +4884,7 @@
           treeStart = performance.now() - 7000;
           lastTreeFrame = performance.now();
           lastTreePaint = 0;
+          window.clearTimeout(introTimer);
           completeIntro();
           markGiftsReady();
         } else {
@@ -4434,7 +4899,7 @@
             button.disabled = true;
           });
           clearGiftGuide();
-          scheduleGiftReady();
+          scheduleIntroEnd();
           resizeSky();
           createForegroundSnow();
         }
@@ -4467,7 +4932,7 @@
 
     })();
   </script>
-  <script src="experience.js?v=8"></script>
-  <script src="carol.js?v=17"></script>
+  <script src="experience.js?v=9"></script>
+  <script src="carol.js?v=18"></script>
 </body>
 </html>
