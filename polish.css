@@ -425,14 +425,15 @@
 .gift-arrow {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 4px);
-  width: 26px;
-  height: 40px;
-  color: #ffe8a8;
+  bottom: calc(100% + 6px);
+  width: 40px;
+  height: 60px;
+  color: #fff3c4;
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, 0);
-  filter: drop-shadow(0 0 9px rgba(243, 204, 125, .5));
+  background: radial-gradient(ellipse at 50% 58%, rgba(255, 231, 158, .26) 0%, rgba(255, 231, 158, .07) 46%, transparent 72%);
+  filter: drop-shadow(0 0 10px rgba(255, 235, 170, .95)) drop-shadow(0 0 24px rgba(243, 204, 125, .55));
   transition: opacity .35s ease;
 }
 .gift-arrow svg {
@@ -444,13 +445,13 @@
 .gift-hotspot.is-guided .gift-arrow {
   opacity: 1;
   pointer-events: auto;
-  animation: giftArrowNudge 1.5s ease-in-out infinite;
+  animation: giftArrowNudge 1.45s cubic-bezier(.45, 0, .35, 1) infinite;
 }
 .gift-hotspot.is-opened .gift-arrow { display: none; }
 
 @keyframes giftArrowNudge {
-  0%, 100% { transform: translate(-50%, 0); opacity: .72; }
-  50% { transform: translate(-50%, 5px); opacity: 1; }
+  0%, 100% { transform: translate(-50%, 0) scale(1); opacity: .8; }
+  50% { transform: translate(-50%, 8px) scale(1.04); opacity: 1; }
 }
 
 @keyframes giftTwinkle {
@@ -560,7 +561,7 @@
   .gift-progress { margin-top: 10px; font-size: 12px; }
   .status-row { font-size: 11px; }
   .gift-star { font-size: 11px; }
-  .gift-arrow { width: 24px; height: 37px; }
+  .gift-arrow { width: 36px; height: 54px; }
   .gift-dialog-kicker { font-size: 10px; }
   .gift-dialog-message { font-size: 13px; line-height: 1.95; letter-spacing: .08em; }
   .gift-dialog-progress { font-size: 11px; }

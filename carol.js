@@ -5,9 +5,10 @@
   const musicStatus = document.getElementById("music-status");
   if (!currentButton) return;
 
-  // This is a 112 kbps MP3 conversion of a public-domain Commons recording.
+  // 96 kbps MP3 of a public-domain Commons recording, trimmed to start on the
+  // first audible note so pressing play gives sound immediately.
   // Source: https://commons.wikimedia.org/wiki/File:Anonimo_-_We_Wish_You_a_Merry_Christmas.ogg
-  const recordingUrl = new URL("assets/music/we-wish-you-a-merry-christmas.mp3", document.baseURI).href;
+  const recordingUrl = new URL("assets/music/we-wish-you-a-merry-christmas.mp3?v=2", document.baseURI).href;
   const button = currentButton.cloneNode(true);
   button.classList.remove("is-on");
   button.setAttribute("aria-pressed", "false");
@@ -43,7 +44,7 @@
   function createPlayer() {
     if (mediaAudio) return mediaAudio;
     mediaAudio = new Audio();
-    mediaAudio.preload = "none";
+    mediaAudio.preload = "auto";
     mediaAudio.loop = true;
     mediaAudio.volume = volume;
     mediaAudio.setAttribute("playsinline", "");
@@ -51,6 +52,8 @@
     mediaAudio.src = recordingUrl;
     return mediaAudio;
   }
+  // 提前缓冲，避免点下播放后还要等文件下载才有声音。
+  createPlayer();
 
   async function startMusic() {
     if (mode !== "idle" || playbackPending || document.hidden) return;
