@@ -18,6 +18,11 @@
   let letterFlapTimer = 0;
   let letterCloseTimer = 0;
   let letterClosing = false;
+  // 第七星在第六份拆完后约 1.4s 点亮、约 2.5s 完全亮起；3.6s 后再送来信封。
+  // 若星星已经亮着（刷新 6/6 或刚关闭星愿弹窗），只留约 1.1s 的短呼吸。
+  const FINALE_SEQUENCE_DELAY = 3600;
+  const FINALE_RESUME_DELAY = 1100;
+  const FINALE_REDUCED_DELAY = 500;
 
   function allGiftsOpened() {
     return giftButtons.length === 6 && giftButtons.every((button) => button.classList.contains("is-opened"));
@@ -62,11 +67,11 @@
     document.body.classList.add("finale-ready");
     if (finaleShown || !finaleIsReady()) return;
     window.clearTimeout(finaleTimer);
-    // 留出树亮度提升、三次闪烁和第七颗星点亮的时间，再把最后的信送来。
-    finaleTimer = window.setTimeout(
-      openFinale,
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 800 : 4800
-    );
+    const starAlreadyVisible = Boolean(document.getElementById("seventh-star") && !document.getElementById("seventh-star").hidden);
+    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? FINALE_REDUCED_DELAY
+      : starAlreadyVisible ? FINALE_RESUME_DELAY : FINALE_SEQUENCE_DELAY;
+    finaleTimer = window.setTimeout(openFinale, delay);
   }
 
   function finaleIsReady() {

@@ -1198,7 +1198,7 @@ html.modal-open body { overflow: hidden; overscroll-behavior: contain; }
 }
 
 /* 第七颗星的出现更慢一些，让“出现”本身成为一个可感知的瞬间。 */
-.seventh-star { transition: opacity 1.05s ease, transform 1.35s cubic-bezier(.16, 1, .3, 1); }
+.seventh-star { transition: opacity .9s ease, transform 1.12s cubic-bezier(.16, 1, .3, 1); }
 
 /* 第七颗星的独立入场与退场，不与礼物卡片的反馈混用。 */
 .star-dialog[open] { animation: starDialogIn .58s var(--ease) both; }
