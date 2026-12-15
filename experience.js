@@ -11,8 +11,6 @@
   const finalMessageSlot = document.getElementById("final-message-slot");
   const letterReread = document.getElementById("letter-reread");
   const letterClose = document.getElementById("letter-close");
-  let finaleShown = false;
-  let finaleTimer = 0;
   let finaleOpenedAt = 0;
   let letterRevealTimer = 0;
   let letterFlapTimer = 0;
@@ -25,11 +23,9 @@
 
   function openFinale() {
     if (!allGiftsOpened() || finaleDialog.open) return;
-    // 如果收礼人正拆看另一份礼物或确认重新开始，就把最后一封信再留一拍。
+    // 如果收礼人正拆看另一份礼物或确认重新开始，就先不打开最终信封。
     if (giftDialog.open || document.documentElement.classList.contains("gift-opening") ||
         document.querySelector(".reset-dialog[open], .star-dialog[open]")) return;
-    window.clearTimeout(finaleTimer);
-    finaleShown = true;
     document.body.classList.add("finale-ready");
     finaleDialog.showModal();
     finaleOpenedAt = performance.now();
@@ -58,13 +54,9 @@
   function offerFinale() {
     if (!allGiftsOpened()) return;
     if (finaleTrigger) finaleTrigger.hidden = false;
-    if (finaleShown) return;
-    window.clearTimeout(finaleTimer);
-    // 留出树亮度提升、三次闪烁和第七颗星出现的时间，再把最后的信送来。
-    finaleTimer = window.setTimeout(
-      openFinale,
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 800 : 4800
-    );
+    // 最后的信封只交给六六自己开启：这里仅让按钮出现并轻轻呼吸，
+    // 不再用定时器自动弹出。第七颗星亮起、关闭后也保持等待。
+    document.body.classList.add("finale-ready");
   }
 
   giftDialog.addEventListener("close", offerFinale);
@@ -83,7 +75,7 @@
     button.addEventListener("click", () => finaleDialog.close());
   });
 
-  if (allGiftsOpened() && finaleTrigger) finaleTrigger.hidden = false;
+  if (allGiftsOpened()) offerFinale();
 
   if (envelope && finalMessage && finalMessageSlot) {
     function focusEnvelope() {
@@ -164,8 +156,6 @@
   }
 
   document.addEventListener("christmas:replay", () => {
-    finaleShown = false;
-    window.clearTimeout(finaleTimer);
     window.clearTimeout(letterRevealTimer);
     window.clearTimeout(letterFlapTimer);
     window.clearTimeout(letterCloseTimer);

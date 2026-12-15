@@ -25,6 +25,10 @@
   <link rel="preload" href="assets/fonts/liuliu-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/liuliu-display.woff2" as="font" type="font/woff2" crossorigin>
   <title>六六，圣诞节快乐</title>
+  <script>
+    if (/MicroMessenger|XWEB\//i.test(navigator.userAgent)) document.documentElement.classList.add("wechat-webview");
+    if (typeof document.getAnimations === "function") document.documentElement.classList.add("waapi-anim");
+  </script>
   <style>
     :root {
       --night: #071426;
@@ -1967,7 +1971,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="polish.css?v=20">
+  <link rel="stylesheet" href="polish.css?v=21">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -2287,11 +2291,65 @@
       }
       document.querySelectorAll("dialog").forEach(installDialogFallback);
 
+      // 弹窗打开时用 Web Animations API 暂停背景里仍在跑的 CSS 动画。
+      // 相比给 html 切换一个匹配 main * 的样式，不会触发整棵 DOM 的重新计算；
+      // 不支持 getAnimations() 的旧 WebView 由 CSS 回退规则接管。
+      let pausedBackgroundAnimations = [];
+      function pauseBackgroundAnimations() {
+        if (typeof document.getAnimations !== "function" || pausedBackgroundAnimations.length) return;
+        document.getAnimations().forEach((animation) => {
+          if (animation.playState !== "running") return;
+          const target = animation.effect && animation.effect.target;
+          if (!target || typeof target.closest !== "function") return;
+          if (target.closest("dialog") || !target.closest("main, .ambient, .snowfall, .grand-frame, .pointer-light")) return;
+          try {
+            animation.pause();
+            pausedBackgroundAnimations.push(animation);
+          } catch {
+            // A cancelled animation is already at rest.
+          }
+        });
+      }
+      function resumeBackgroundAnimations() {
+        if (!pausedBackgroundAnimations.length) return;
+        const animations = pausedBackgroundAnimations;
+        pausedBackgroundAnimations = [];
+        animations.forEach((animation) => {
+          try {
+            if (animation.playState === "paused") animation.play();
+          } catch {
+            // The element may have been removed by a restart while hidden by the dialog.
+          }
+        });
+      }
+
       // 任何弹窗打开时锁住底层页面，避免手机端在弹层下面滚动。
       function syncModalOpenLock() {
+        const root = document.documentElement;
         const anyOpen = [...document.querySelectorAll("dialog")]
           .some((dialog) => dialog.open || dialog.hasAttribute("open"));
-        document.documentElement.classList.toggle("modal-open", anyOpen);
+        const wasOpen = root.classList.contains("modal-open");
+        root.classList.toggle("modal-open", anyOpen);
+        if (anyOpen === wasOpen) return;
+        if (anyOpen) {
+          // 弹窗盖住树时不再绘制 Canvas；微信等慢速 WebView 不必为一层被遮住的画面持续合成。
+          pauseBackgroundAnimations();
+          cancelAnimationFrame(treeFrameRequest);
+          cancelAnimationFrame(skyFrameRequest);
+          treeFrameRequest = 0;
+          skyFrameRequest = 0;
+          return;
+        }
+        resumeBackgroundAnimations();
+        if (!root.classList.contains("gift-opening")) {
+          const now = performance.now();
+          lastTreeFrame = now;
+          lastSkyFrame = now;
+          lastTreePaint = 0;
+          lastSkyPaint = 0;
+          queueTreeFrame();
+          queueSkyFrame();
+        }
       }
       const modalOpenObserver = new MutationObserver(syncModalOpenLock);
       document.querySelectorAll("dialog").forEach((dialog) => {
@@ -2311,7 +2369,10 @@
       const progressBar = document.getElementById("stage-progress");
       const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
       let reduceMotion = motionQuery.matches;
+      const wechatWebView = document.documentElement.classList.contains("wechat-webview") || /MicroMessenger|XWEB\//i.test(navigator.userAgent);
+      if (wechatWebView) document.documentElement.classList.add("wechat-webview");
       const lowPerformance = Boolean(
+        wechatWebView ||
         navigator.connection?.saveData ||
         window.innerWidth < 760 ||
         (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
@@ -2598,6 +2659,8 @@
       let bursts = [];
       const giftFeedback = gifts.map(() => ({ hover: false, focus: false, press: false, lift: 0, glow: 0 }));
       const GIFT_OPEN_DELAY = 180;
+      // 微信里没有等待星芒的前奏；轻触后直接进入祝福卡片，减少可感知的等待。
+      const WECHAT_GIFT_OPEN_DELAY = 0;
       let giftOpenPending = false;
       let giftOpenTimer = 0;
       let giftBurstTimer = 0;
@@ -4381,14 +4444,18 @@
 
       let treeFrameRequest = 0;
       let treeInView = !("IntersectionObserver" in window);
+      function isOverlayMotionPaused() {
+        const root = document.documentElement;
+        return root.classList.contains("modal-open") || root.classList.contains("gift-opening");
+      }
       function queueTreeFrame() {
-        if (treeFrameRequest || document.hidden || !treeInView) return;
+        if (treeFrameRequest || document.hidden || !treeInView || isOverlayMotionPaused()) return;
         treeFrameRequest = requestAnimationFrame(renderTree);
       }
 
       function renderTree(now) {
         treeFrameRequest = 0;
-        if (document.hidden || !treeInView) {
+        if (document.hidden || !treeInView || isOverlayMotionPaused()) {
           lastTreeFrame = now;
           return;
         }
@@ -4568,6 +4635,9 @@
       }
 
       function clearGiftProgress() {
+        window.clearTimeout(wechatGiftUiTimer);
+        wechatGiftUiTimer = 0;
+        wechatGiftUiCallbacks.length = 0;
         openedGifts.clear();
         clearGiftGuide();
         try {
@@ -4643,6 +4713,13 @@
       if (skipIntroButton) skipIntroButton.addEventListener("click", skipIntro);
 
       let giftParticleTimer = 0;
+      let wechatGiftUiTimer = 0;
+      const wechatGiftUiCallbacks = [];
+      function flushWechatGiftUi() {
+        wechatGiftUiTimer = 0;
+        const callbacks = wechatGiftUiCallbacks.splice(0);
+        callbacks.forEach((callback) => callback());
+      }
       function clearGiftParticles() {
         window.clearTimeout(giftParticleTimer);
         if (giftParticleLayer) giftParticleLayer.replaceChildren();
@@ -4651,7 +4728,7 @@
       function spawnGiftParticles(index) {
         if (!giftParticleLayer) return;
         clearGiftParticles();
-        if (reduceMotion) return;
+        if (reduceMotion || wechatWebView) return;
         const theme = giftThemes[index % giftThemes.length];
         const count = lowPerformance ? 10 : 18;
         for (let i = 0; i < count; i++) {
@@ -4745,7 +4822,7 @@
       }
 
       function triggerGiftBurst(button, index) {
-        if (!giftBurst || reduceMotion) return;
+        if (!giftBurst || reduceMotion || wechatWebView) return;
         const artRect = art.getBoundingClientRect();
         if (!artRect.width || !artRect.height) return;
         const buttonRect = button.getBoundingClientRect();
@@ -4793,6 +4870,7 @@
         giftButtons.forEach((button) => button.classList.remove("is-pressed", "is-opening"));
         giftPauseReasons.clear();
         queueTreeFrame();
+        queueSkyFrame();
       }
 
       function showBlessing(title, kicker, message, progress, index) {
@@ -4805,9 +4883,13 @@
         giftDialogIcon.innerHTML = theme.icon;
         if (!giftDialog.open) giftDialog.showModal();
         giftDialogOpenedAt = performance.now();
-        giftDialogIcon.classList.remove("is-popping");
-        void giftDialogIcon.offsetWidth;
-        giftDialogIcon.classList.add("is-popping");
+        if (wechatWebView) {
+          giftDialogIcon.classList.remove("is-popping");
+        } else {
+          giftDialogIcon.classList.remove("is-popping");
+          void giftDialogIcon.offsetWidth;
+          giftDialogIcon.classList.add("is-popping");
+        }
         resetGiftInteractionState();
         spawnGiftParticles(index);
         const focusGiftTitle = () => {
@@ -4833,7 +4915,7 @@
         document.documentElement.classList.add("gift-opening");
         button.classList.add("is-opening");
         if (!reduceMotion) triggerGiftBurst(button, index);
-        const delay = reduceMotion ? 0 : GIFT_OPEN_DELAY;
+        const delay = reduceMotion ? 0 : (wechatWebView ? WECHAT_GIFT_OPEN_DELAY : GIFT_OPEN_DELAY);
         window.clearTimeout(giftOpenTimer);
         giftOpenTimer = window.setTimeout(() => {
           giftOpenTimer = 0;
@@ -4847,9 +4929,9 @@
           }
 
           openedGifts.add(gift.id);
+          // 这个类同时是 experience.js 判断“六份都打开了没有”的依据，
+          // 必须在关闭礼物、派发 finale 触发检查之前同步补上。
           button.classList.add("is-opened");
-          updateGiftButtonLabel(button, index);
-          updateGiftProgress();
           try {
             localStorage.setItem(GIFT_STORAGE_KEY, JSON.stringify(Array.from(openedGifts)));
           } catch {
@@ -4859,6 +4941,18 @@
           const progress = openedGifts.size === giftMessages.length
             ? "六六的 6 份祝福已全部收下 ✦"
             : "已拆开 " + openedGifts.size + " / " + giftMessages.length;
+          const syncOpenedUi = () => {
+            updateGiftButtonLabel(button, index);
+            updateGiftProgress();
+          };
+          if (wechatWebView) {
+            // 微信里把进度条、按钮已拆状态等“弹窗背后的更新”挪到入场帧之后，
+            // 让 showModal 只负责呈现当前这份祝福，避免一次同步样式计算过重。
+            wechatGiftUiCallbacks.push(syncOpenedUi);
+            if (!wechatGiftUiTimer) wechatGiftUiTimer = window.setTimeout(flushWechatGiftUi, 380);
+          } else {
+            syncOpenedUi();
+          }
           showBlessing(
             gift.title,
             "给六六的第 " + String(index + 1).padStart(2, "0") + " 份祝福",
@@ -5142,13 +5236,13 @@
 
       let skyFrameRequest = 0;
       function queueSkyFrame() {
-        if (skyFrameRequest || document.hidden) return;
+        if (skyFrameRequest || document.hidden || isOverlayMotionPaused()) return;
         skyFrameRequest = requestAnimationFrame(renderSky);
       }
 
       function renderSky(now) {
         skyFrameRequest = 0;
-        if (document.hidden) {
+        if (document.hidden || isOverlayMotionPaused()) {
           lastSkyFrame = now;
           return;
         }
@@ -5293,7 +5387,7 @@
 
     })();
   </script>
-  <script src="experience.js?v=10"></script>
+  <script src="experience.js?v=11"></script>
   <script src="carol.js?v=19"></script>
 </body>
 </html>

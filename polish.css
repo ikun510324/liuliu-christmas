@@ -1323,3 +1323,88 @@ html.modal-open body { overflow: hidden; overscroll-behavior: contain; }
   .final-message.is-visible,
   .final-message.is-visible p { animation: none !important; }
 }
+
+/* --------------------------------------------------------------------------
+   Christmas V2.2: WeChat in-app browser — keep the typing, shed the GPU tax
+   XWeb / older WKWebView repaints a full-screen backdrop blur over the
+   animated canvases very slowly. Drop only those expensive layers in WeChat.
+   -------------------------------------------------------------------------- */
+.wechat-webview dialog::backdrop {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  animation: none !important;
+}
+.wechat-webview .gift-dialog::backdrop {
+  background-color: rgba(2, 9, 12, .9) !important;
+}
+.wechat-webview .star-dialog::backdrop,
+.wechat-webview .finale-dialog::backdrop,
+.wechat-webview .reset-dialog::backdrop {
+  background-color: rgba(2, 8, 17, .92) !important;
+}
+.wechat-webview .skip-intro,
+.wechat-webview .gift-arrow-text,
+.wechat-webview .seventh-star::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.wechat-webview body::after,
+.wechat-webview .pointer-light,
+.wechat-webview .gift-burst,
+.wechat-webview .gift-particles,
+.wechat-webview .gift-dialog-icon::after {
+  display: none !important;
+}
+.wechat-webview .gift-dialog-icon { animation: none !important; }
+.wechat-webview .gift-dialog[open] .gift-card { animation-duration: .34s !important; }
+.wechat-webview .gift-dialog[open] .gift-card::after { animation: none !important; }
+.wechat-webview .gift-hotspot.is-opening::before { animation: none !important; }
+/* Keep the closed gift card invisibly laid out in WeChat only. The first
+   showModal() then reuses its computed styles and box tree instead of
+   building the whole dialog from display:none on the tap frame. It cannot
+   paint, receive pointer events, or be part of the accessibility tree. */
+.wechat-webview .gift-dialog:not([open]) {
+  position: fixed !important;
+  inset: 0 !important;
+  display: grid !important;
+  margin: auto !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* While a dialog covers the page, there is nothing to see behind it.
+   The canvases freeze in JS; ambient layers pause through CSS. Newer engines
+   pause the <main> animations through the Web Animations API instead, so the
+   dialog opening does not pay for a full-document style recalculation. Older
+   WebViews without getAnimations() use this scoped CSS fallback. */
+html:not(.waapi-anim).modal-open main,
+html:not(.waapi-anim).modal-open main *,
+html:not(.waapi-anim).modal-open main *::before,
+html:not(.waapi-anim).modal-open main *::after,
+html.modal-open .ambient,
+html.modal-open .ambient *,
+html.modal-open .ambient *::before,
+html.modal-open .ambient *::after,
+html.modal-open .snowfall,
+html.modal-open .snowfall *,
+html.modal-open .snowfall *::before,
+html.modal-open .snowfall *::after,
+html.modal-open .grand-frame,
+html.modal-open .grand-frame::before,
+html.modal-open .grand-frame::after,
+html.modal-open .pointer-light,
+html.gift-opening .ambient,
+html.gift-opening .ambient *,
+html.gift-opening .ambient *::before,
+html.gift-opening .ambient *::after,
+html.gift-opening .snowfall,
+html.gift-opening .snowfall *,
+html.gift-opening .snowfall *::before,
+html.gift-opening .snowfall *::after,
+html.gift-opening .grand-frame,
+html.gift-opening .grand-frame::before,
+html.gift-opening .grand-frame::after,
+html.gift-opening .pointer-light {
+  animation-play-state: paused !important;
+}
