@@ -983,3 +983,343 @@ html.dialog-fallback-open body { overflow: hidden; }
   .tree-stage.is-celebrating .final-flourish { animation: none; }
   .star-dialog[open] { animation: none; }
 }
+
+/* --------------------------------------------------------------------------
+   Christmas V2.1: restrained ambience, layering and modal scroll lock
+   -------------------------------------------------------------------------- */
+html.modal-open,
+html.modal-open body { overflow: hidden; overscroll-behavior: contain; }
+
+.ambient .aurora { animation-duration: 25s; }
+.ambient .aurora-b { animation-duration: 33s; }
+.aurora-c {
+  top: 20%;
+  right: -22%;
+  width: 46vw;
+  height: 58vh;
+  min-width: 480px;
+  opacity: .1;
+  background: linear-gradient(112deg, transparent 12%, #7d9675 42%, #6b9e93 64%, transparent 95%);
+  transform: rotate(20deg);
+  animation: auroraFlow 29s ease-in-out -11s infinite alternate;
+}
+@keyframes auroraFlow {
+  0% { opacity: .055; transform: translate3d(4%, -4%, 0) rotate(20deg) scale(.94); }
+  55% { opacity: .13; }
+  100% { opacity: .07; transform: translate3d(-7%, 5%, 0) rotate(27deg) scale(1.1); }
+}
+
+.grand-frame::after {
+  position: absolute;
+  inset: -1px;
+  content: "";
+  border: 1px solid rgba(243, 207, 129, .26);
+  opacity: .06;
+  pointer-events: none;
+  animation: frameBreath 9s 2s ease-in-out infinite;
+}
+@keyframes frameBreath {
+  0%, 100% { opacity: .045; }
+  50% { opacity: .24; }
+}
+
+.scene::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 27% 48%, rgba(2, 8, 18, .22), transparent 46%),
+    radial-gradient(ellipse at 73% 50%, rgba(20, 47, 61, .11), transparent 45%);
+}
+
+.tree-art::before {
+  position: absolute;
+  inset: 2% 0 4%;
+  z-index: -2;
+  content: "";
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 43%, rgba(255, 222, 154, .1), transparent 46%),
+    radial-gradient(ellipse at 50% 72%, rgba(94, 171, 127, .08), transparent 58%);
+  opacity: .55;
+  animation: treeAmbient 12s ease-in-out infinite alternate;
+}
+@keyframes treeAmbient {
+  from { opacity: .38; transform: scale(.975); }
+  to { opacity: .68; transform: scale(1.025); }
+}
+
+#tree-canvas { transition: filter 1.8s var(--ease); }
+.tree-stage.tree-complete #tree-canvas { filter: brightness(1.075) saturate(1.03); }
+
+@media (max-width: 1080px) {
+  .scene::before {
+    background:
+      radial-gradient(ellipse at 50% 24%, rgba(2, 8, 18, .22), transparent 42%),
+      radial-gradient(ellipse at 50% 68%, rgba(20, 47, 61, .1), transparent 48%);
+  }
+}
+
+@media (max-width: 600px) {
+  .aurora-c { display: none; }
+}
+
+.low-performance .aurora-c { display: none; }
+.low-performance .grand-frame::after { animation: none; opacity: .13; }
+.low-performance .tree-art::before { animation: none; opacity: .43; }
+.low-performance .tree-stage.tree-complete #tree-canvas { filter: brightness(1.055); }
+
+/* --------------------------------------------------------------------------
+   Christmas V2.1: gift feedback, starlight click burst and icon pop
+   -------------------------------------------------------------------------- */
+.gift-hotspot.is-pressed::before,
+.gift-hotspot.is-opening::before {
+  opacity: 1;
+  border-color: rgba(255, 226, 154, .72);
+  box-shadow: 0 0 28px rgba(255, 207, 106, .38);
+  transform: scale(1.05);
+}
+.gift-hotspot.is-opening::before { animation: giftHaloBurst .55s ease-out both; }
+@keyframes giftHaloBurst {
+  0% { opacity: .18; transform: scale(.84); }
+  38% { opacity: 1; transform: scale(1.13); }
+  100% { opacity: 1; transform: scale(1.03); }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .gift-hotspot:not(.is-pressed):not(.is-opening):hover::before {
+    opacity: 0;
+    border-color: rgba(255, 224, 148, 0);
+    box-shadow: 0 0 0 rgba(255, 214, 119, 0);
+    transform: scale(.86);
+  }
+  .gift-hotspot:focus-visible::before {
+    opacity: 1;
+    border-color: rgba(255, 226, 154, .65);
+    box-shadow: 0 0 20px rgba(255, 207, 106, .35);
+    transform: scale(1);
+  }
+}
+
+.gift-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  opacity: 0;
+  pointer-events: none;
+}
+.gift-burst.is-active { opacity: 1; }
+.gift-burst::before,
+.gift-burst::after {
+  position: absolute;
+  left: var(--burst-x, 50%);
+  top: var(--burst-y, 50%);
+  content: "";
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(.4);
+}
+.gift-burst::before {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--burst-a, #ffe8a8);
+  box-shadow: 0 0 14px var(--burst-b, rgba(255, 220, 140, .8));
+}
+.gift-burst::after {
+  width: 24px;
+  height: 24px;
+  background: radial-gradient(circle, rgba(255, 242, 195, .46), rgba(255, 217, 128, .12) 42%, transparent 72%);
+}
+.gift-burst.is-active::before { animation: giftClickRing .46s ease-out both; }
+.gift-burst.is-active::after { animation: giftClickFlash .48s ease-out both; }
+@keyframes giftClickRing {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+  18% { opacity: .58; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
+}
+@keyframes giftClickFlash {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); }
+  22% { opacity: .8; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.8); }
+}
+.gift-burst i {
+  position: absolute;
+  left: var(--burst-x, 50%);
+  top: var(--burst-y, 50%);
+  width: var(--burst-size, 5px);
+  height: var(--burst-size, 5px);
+  border-radius: 50%;
+  background: var(--burst-a, #ffe8a8);
+  box-shadow: 0 0 8px var(--burst-b, rgba(255, 220, 140, .8));
+  opacity: 0;
+  pointer-events: none;
+}
+.gift-burst i:nth-child(3n) {
+  border-radius: 0;
+  background: var(--burst-c, #fff3c4);
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+}
+.gift-burst i:nth-child(1) { --burst-angle: -148deg; --burst-distance: 50px; --burst-scale: .9; --burst-delay: 0s; }
+.gift-burst i:nth-child(2) { --burst-angle: -90deg; --burst-distance: 38px; --burst-scale: .72; --burst-delay: .03s; }
+.gift-burst i:nth-child(3) { --burst-angle: -32deg; --burst-distance: 54px; --burst-scale: 1; --burst-delay: .01s; --burst-size: 6px; }
+.gift-burst i:nth-child(4) { --burst-angle: 26deg; --burst-distance: 40px; --burst-scale: .78; --burst-delay: .05s; }
+.gift-burst i:nth-child(5) { --burst-angle: 82deg; --burst-distance: 48px; --burst-scale: .92; --burst-delay: .02s; }
+.gift-burst i:nth-child(6) { --burst-angle: 136deg; --burst-distance: 36px; --burst-scale: .68; --burst-delay: .04s; --burst-size: 4px; }
+.gift-burst.is-active i {
+  animation: giftClickBurst .62s cubic-bezier(.16, .8, .3, 1) var(--burst-delay, 0s) both;
+}
+@keyframes giftClickBurst {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--burst-angle)) translateX(3px) scale(.3) rotate(0deg); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--burst-angle)) translateX(var(--burst-distance)) scale(var(--burst-scale, .8)) rotate(80deg); }
+}
+.low-performance .gift-burst i:nth-child(n + 5) { display: none; }
+
+.gift-dialog-icon { position: relative; }
+.gift-dialog-icon::after {
+  position: absolute;
+  inset: -1px;
+  content: "";
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(.84);
+}
+.gift-dialog-icon.is-popping::after { animation: giftIconHalo .64s var(--ease) both; }
+@keyframes giftIconHalo {
+  0% { opacity: 0; transform: scale(.8); }
+  30% { opacity: .55; }
+  100% { opacity: 0; transform: scale(1.38); }
+}
+
+/* 第七颗星的出现更慢一些，让“出现”本身成为一个可感知的瞬间。 */
+.seventh-star { transition: opacity 1.05s ease, transform 1.35s cubic-bezier(.16, 1, .3, 1); }
+
+/* 第七颗星的独立入场与退场，不与礼物卡片的反馈混用。 */
+.star-dialog[open] { animation: starDialogIn .58s var(--ease) both; }
+.star-dialog[open]::backdrop { animation: backdropReveal .42s ease both; }
+.star-dialog[open] .star-card { animation: starCardIn .72s cubic-bezier(.16, 1, .3, 1) both; }
+.star-dialog.is-closing { animation: starDialogOut .36s ease-in both; }
+.star-dialog.is-closing::backdrop { animation: backdropOut .34s ease both; }
+.star-dialog.is-closing .star-card { animation: starCardOut .36s ease-in both; }
+.star-dialog h2:focus { outline: none; }
+@keyframes starDialogIn {
+  from { opacity: 0; transform: translateY(16px) scale(.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes starDialogOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(10px) scale(.965); }
+}
+@keyframes starCardIn {
+  0% { opacity: 0; transform: translateY(22px) scale(.9); }
+  62% { opacity: 1; transform: translateY(-3px) scale(1.012); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes starCardOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(12px) scale(.965); }
+}
+@keyframes backdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Christmas V2.1: final letter — cream paper, lift shadow, staggered ink
+   -------------------------------------------------------------------------- */
+.envelope-flap { transition: transform .72s cubic-bezier(.22, .78, .25, 1); }
+.envelope.is-open .envelope-flap { transform: rotateX(174deg); }
+.envelope-letter {
+  background: linear-gradient(160deg, #fffaf0, #eadcbc);
+  border-color: rgba(244, 224, 177, .82);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .16), 0 0 18px rgba(216, 184, 120, .16);
+  transition: opacity .28s .08s ease, transform .78s .12s cubic-bezier(.2, .76, .25, 1), box-shadow .55s ease;
+}
+.envelope.is-open .envelope-letter {
+  transform: translateY(-34px) scale(1.02);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, .3), 0 0 26px rgba(243, 204, 125, .24);
+}
+
+.letter-slot {
+  transition: grid-template-rows .72s cubic-bezier(.2, .75, .25, 1), opacity .32s ease;
+}
+.final-message {
+  padding: 0 22px 18px;
+  color: #3b3022;
+  border: 1px solid rgba(137, 103, 50, .24);
+  border-radius: 2px;
+  background: linear-gradient(162deg, #fffaf0 0%, #f7efdc 58%, #efe3c8 100%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .14), inset 0 0 30px rgba(255, 255, 255, .28);
+  transition: padding-top .62s cubic-bezier(.2, .75, .25, 1), opacity .32s ease, transform .55s var(--ease), box-shadow .62s ease;
+}
+.letter-slot.is-visible .final-message {
+  padding-top: 22px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .3), inset 0 0 30px rgba(255, 255, 255, .32);
+}
+.final-message.is-visible { animation-duration: .6s; }
+.final-message.is-visible p { animation-duration: .42s; }
+.final-message.is-visible p:nth-child(1) { animation-delay: .04s; }
+.final-message.is-visible p:nth-child(2) { animation-delay: .12s; }
+.final-message.is-visible p:nth-child(3) { animation-delay: .2s; }
+.final-message.is-visible p:nth-child(4) { animation-delay: .66s; }
+.final-message .letter-signoff { color: #80602c; }
+.finale-card.is-letter-closing .letter-slot {
+  transition-duration: .55s, .25s;
+  opacity: 0;
+}
+.finale-card.is-letter-closing .final-message {
+  opacity: 0;
+  transform: translateY(14px) scale(.985);
+}
+
+.letter-actions button {
+  color: #5e4723;
+  border-color: rgba(137, 103, 50, .36);
+  background: rgba(255, 255, 255, .28);
+}
+.letter-actions button:hover,
+.letter-actions button:focus-visible {
+  color: #3d2e17;
+  border-color: rgba(137, 103, 50, .7);
+  background: rgba(137, 103, 50, .12);
+  outline-color: rgba(137, 103, 50, .28);
+}
+
+@media (max-width: 600px) {
+  .final-message {
+    padding-right: 16px;
+    padding-left: 16px;
+    padding-bottom: 16px;
+  }
+  .letter-slot.is-visible .final-message { padding-top: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora,
+  .aurora-c,
+  .tree-art::before,
+  .grand-frame::after,
+  .gift-burst i,
+  .gift-dialog-icon.is-popping::after { animation: none !important; }
+  .gift-burst { display: none; }
+  #tree-canvas,
+  .seventh-star,
+  .letter-slot,
+  .final-message,
+  .envelope-letter,
+  .envelope-flap { transition: none !important; }
+  .star-dialog[open],
+  .star-dialog[open]::backdrop,
+  .star-dialog[open] .star-card,
+  .star-dialog.is-closing,
+  .star-dialog.is-closing::backdrop,
+  .star-dialog.is-closing .star-card,
+  .final-message.is-visible,
+  .final-message.is-visible p { animation: none !important; }
+}

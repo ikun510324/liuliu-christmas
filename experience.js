@@ -2,6 +2,7 @@
   const giftDialog = document.getElementById("gift-dialog");
   const finaleDialog = document.getElementById("finale-dialog");
   if (!giftDialog || !finaleDialog) return;
+  const finaleCard = finaleDialog.querySelector(".finale-card");
 
   const giftButtons = Array.from(document.querySelectorAll(".gift-hotspot"));
   const finaleTrigger = document.getElementById("finale-trigger");
@@ -12,7 +13,11 @@
   const letterClose = document.getElementById("letter-close");
   let finaleShown = false;
   let finaleTimer = 0;
+  let finaleOpenedAt = 0;
   let letterRevealTimer = 0;
+  let letterFlapTimer = 0;
+  let letterCloseTimer = 0;
+  let letterClosing = false;
 
   function allGiftsOpened() {
     return giftButtons.length === 6 && giftButtons.every((button) => button.classList.contains("is-opened"));
@@ -21,11 +26,13 @@
   function openFinale() {
     if (!allGiftsOpened() || finaleDialog.open) return;
     // 如果收礼人正拆看另一份礼物或确认重新开始，就把最后一封信再留一拍。
-    if (giftDialog.open || document.querySelector(".reset-dialog[open], .star-dialog[open]")) return;
+    if (giftDialog.open || document.documentElement.classList.contains("gift-opening") ||
+        document.querySelector(".reset-dialog[open], .star-dialog[open]")) return;
     window.clearTimeout(finaleTimer);
     finaleShown = true;
     document.body.classList.add("finale-ready");
     finaleDialog.showModal();
+    finaleOpenedAt = performance.now();
     if (envelope) {
       try {
         envelope.focus({ preventScroll: true });
@@ -36,6 +43,15 @@
   }
 
   finaleDialog.addEventListener("close", () => {
+    window.clearTimeout(letterRevealTimer);
+    window.clearTimeout(letterFlapTimer);
+    window.clearTimeout(letterCloseTimer);
+    letterClosing = false;
+    if (finaleCard) finaleCard.classList.remove("is-letter-closing");
+    if (envelope && finalMessageSlot && !finalMessageSlot.classList.contains("is-visible")) {
+      envelope.setAttribute("aria-expanded", "false");
+      envelope.classList.remove("is-open");
+    }
     document.dispatchEvent(new CustomEvent("christmas:finale-close"));
   });
 
@@ -44,10 +60,10 @@
     if (finaleTrigger) finaleTrigger.hidden = false;
     if (finaleShown) return;
     window.clearTimeout(finaleTimer);
-    // 留一拍给收礼人看一眼完整点亮的圣诞树，再打开最后的信。
+    // 留出树亮度提升、三次闪烁和第七颗星出现的时间，再把最后的信送来。
     finaleTimer = window.setTimeout(
       openFinale,
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 800 : 2800
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 800 : 4800
     );
   }
 
@@ -59,7 +75,7 @@
 
   document.querySelectorAll(".finale-dialog").forEach((dialog) => {
     dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close();
+      if (event.target === dialog && performance.now() - finaleOpenedAt > 280) dialog.close();
     });
   });
 
@@ -70,6 +86,14 @@
   if (allGiftsOpened() && finaleTrigger) finaleTrigger.hidden = false;
 
   if (envelope && finalMessage && finalMessageSlot) {
+    function focusEnvelope() {
+      try {
+        envelope.focus({ preventScroll: true });
+      } catch {
+        envelope.focus();
+      }
+    }
+
     function animateLetterText() {
       finalMessage.classList.remove("is-visible");
       void finalMessage.offsetHeight;
@@ -78,32 +102,64 @@
 
     function revealLetter() {
       finalMessageSlot.setAttribute("aria-hidden", "false");
+      finalMessageSlot.removeAttribute("inert");
       finalMessageSlot.classList.add("is-visible");
       animateLetterText();
     }
 
     function foldLetter() {
-      window.clearTimeout(letterRevealTimer);
-      envelope.setAttribute("aria-expanded", "false");
-      envelope.classList.remove("is-open");
-      finalMessageSlot.setAttribute("aria-hidden", "true");
-      finalMessageSlot.classList.remove("is-visible");
-      try {
-        envelope.focus({ preventScroll: true });
-      } catch {
-        envelope.focus();
+      if (letterClosing) return;
+      if (!finalMessageSlot.classList.contains("is-visible")) {
+        envelope.setAttribute("aria-expanded", "false");
+        envelope.classList.remove("is-open");
+        focusEnvelope();
+        return;
       }
+      letterClosing = true;
+      window.clearTimeout(letterRevealTimer);
+      window.clearTimeout(letterFlapTimer);
+      window.clearTimeout(letterCloseTimer);
+      envelope.setAttribute("aria-expanded", "false");
+      finalMessageSlot.setAttribute("aria-hidden", "true");
+      finalMessageSlot.setAttribute("inert", "");
+      finalMessageSlot.classList.remove("is-visible");
+      finalMessage.classList.remove("is-visible");
+      if (finaleCard) finaleCard.classList.add("is-letter-closing");
+      focusEnvelope();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        envelope.classList.remove("is-open");
+        if (finaleCard) finaleCard.classList.remove("is-letter-closing");
+        letterClosing = false;
+        return;
+      }
+      // 先让信纸向下收，再把信封翻盖合上；保持一次连贯的动作。
+      letterFlapTimer = window.setTimeout(() => {
+        letterFlapTimer = 0;
+        envelope.classList.remove("is-open");
+      }, 150);
+      letterCloseTimer = window.setTimeout(() => {
+        letterCloseTimer = 0;
+        letterClosing = false;
+        if (finaleCard) finaleCard.classList.remove("is-letter-closing");
+      }, 760);
     }
 
     envelope.addEventListener("click", () => {
-      if (envelope.getAttribute("aria-expanded") === "true") return;
+      if (envelope.getAttribute("aria-expanded") === "true" || letterClosing) return;
+      window.clearTimeout(letterRevealTimer);
+      window.clearTimeout(letterFlapTimer);
+      window.clearTimeout(letterCloseTimer);
+      if (finaleCard) finaleCard.classList.remove("is-letter-closing");
+      letterClosing = false;
       envelope.setAttribute("aria-expanded", "true");
       envelope.classList.add("is-open");
-      window.clearTimeout(letterRevealTimer);
-      letterRevealTimer = window.setTimeout(revealLetter, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 560);
+      letterRevealTimer = window.setTimeout(revealLetter, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 480);
       document.dispatchEvent(new CustomEvent("christmas:finale-open"));
     });
-    if (letterReread) letterReread.addEventListener("click", animateLetterText);
+    if (letterReread) letterReread.addEventListener("click", () => {
+      if (letterClosing) return;
+      animateLetterText();
+    });
     if (letterClose) letterClose.addEventListener("click", foldLetter);
   }
 
@@ -111,16 +167,21 @@
     finaleShown = false;
     window.clearTimeout(finaleTimer);
     window.clearTimeout(letterRevealTimer);
+    window.clearTimeout(letterFlapTimer);
+    window.clearTimeout(letterCloseTimer);
+    letterClosing = false;
     if (giftDialog.open) giftDialog.close();
     if (finaleDialog.open) finaleDialog.close();
     if (finaleTrigger) finaleTrigger.hidden = true;
     document.body.classList.remove("finale-ready");
+    if (finaleCard) finaleCard.classList.remove("is-letter-closing");
     if (envelope) {
       envelope.setAttribute("aria-expanded", "false");
       envelope.classList.remove("is-open");
     }
     if (finalMessageSlot) {
       finalMessageSlot.setAttribute("aria-hidden", "true");
+      finalMessageSlot.setAttribute("inert", "");
       finalMessageSlot.classList.remove("is-visible");
     }
     if (finalMessage) finalMessage.classList.remove("is-visible");
