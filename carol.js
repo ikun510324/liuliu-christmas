@@ -117,7 +117,6 @@
     warmFetch = job;
     fetch(recordingUrl, {
       cache: "force-cache",
-      priority: "low",
       signal: job.controller ? job.controller.signal : undefined
     }).then((response) => {
       if (!response.ok) throw new Error("HTTP " + response.status);
