@@ -423,17 +423,19 @@
 
 /* 首次引导：只指一份最靠前的未拆礼物，点开任意一份后立即收起。 */
 .gift-arrow {
+  --gift-arrow-size: 60px;
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 6px);
-  width: 40px;
-  height: 60px;
-  color: #fff3c4;
+  bottom: calc(100% - 8px);
+  width: var(--gift-arrow-size);
+  height: var(--gift-arrow-size);
+  margin-left: calc(var(--gift-arrow-size) * -0.171875);
+  color: #fff5c8;
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 0);
-  background: radial-gradient(ellipse at 50% 58%, rgba(255, 231, 158, .26) 0%, rgba(255, 231, 158, .07) 46%, transparent 72%);
-  filter: drop-shadow(0 0 10px rgba(255, 235, 170, .95)) drop-shadow(0 0 24px rgba(243, 204, 125, .55));
+  transform: translateY(0) scale(1);
+  background: radial-gradient(circle at 46% 52%, rgba(255, 231, 158, .3) 0%, rgba(255, 231, 158, .08) 48%, transparent 72%);
+  filter: drop-shadow(0 1px 2px rgba(2, 10, 20, .95)) drop-shadow(0 0 3px rgba(2, 10, 20, .85)) drop-shadow(0 0 12px rgba(255, 235, 170, .95)) drop-shadow(0 0 26px rgba(243, 204, 125, .55));
   transition: opacity .35s ease;
 }
 .gift-arrow svg {
@@ -445,13 +447,13 @@
 .gift-hotspot.is-guided .gift-arrow {
   opacity: 1;
   pointer-events: auto;
-  animation: giftArrowNudge 1.45s cubic-bezier(.45, 0, .35, 1) infinite;
+  animation: giftArrowNudge 1.35s cubic-bezier(.45, 0, .35, 1) infinite;
 }
 .gift-hotspot.is-opened .gift-arrow { display: none; }
 
 @keyframes giftArrowNudge {
-  0%, 100% { transform: translate(-50%, 0) scale(1); opacity: .8; }
-  50% { transform: translate(-50%, 8px) scale(1.04); opacity: 1; }
+  0%, 100% { transform: translateY(0) scale(1); opacity: .82; }
+  50% { transform: translateY(10px) scale(1.05); opacity: 1; }
 }
 
 @keyframes giftTwinkle {
@@ -561,7 +563,7 @@
   .gift-progress { margin-top: 10px; font-size: 12px; }
   .status-row { font-size: 11px; }
   .gift-star { font-size: 11px; }
-  .gift-arrow { width: 36px; height: 54px; }
+  .gift-arrow { --gift-arrow-size: 54px; }
   .gift-dialog-kicker { font-size: 10px; }
   .gift-dialog-message { font-size: 13px; line-height: 1.95; letter-spacing: .08em; }
   .gift-dialog-progress { font-size: 11px; }
