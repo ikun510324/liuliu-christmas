@@ -4,23 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071426">
-  <meta name="description" content="给六六的一份圣诞星光：轻触圣诞树上的六份祝福，拆开最后一封只写给你的信。">
+  <meta name="description" content="给六六的一份圣诞星光：轻触圣诞树上的六份祝福，收下最后一份星光。">
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://ikun510324.github.io/liuliu-christmas/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:site_name" content="六六，圣诞节快乐">
   <meta property="og:title" content="六六，圣诞节快乐">
-  <meta property="og:description" content="给六六的一份圣诞星光：拆开树上的六份祝福，收下最后一封只写给你的信。">
+  <meta property="og:description" content="给六六的一份圣诞星光：拆开树上的六份祝福，收下最后一份星光。">
   <meta property="og:url" content="https://ikun510324.github.io/liuliu-christmas/">
-  <meta property="og:image" content="https://ikun510324.github.io/liuliu-christmas/assets/og-cover.jpg">
+  <meta property="og:image" content="https://ikun510324.github.io/liuliu-christmas/assets/og-cover.jpg?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="深蓝星空下，一棵点亮的圣诞树与金色标题「六六 圣诞节快乐」">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="六六，圣诞节快乐">
-  <meta name="twitter:description" content="给六六的一份圣诞星光：拆开树上的六份祝福，收下最后一封只写给你的信。">
-  <meta name="twitter:image" content="https://ikun510324.github.io/liuliu-christmas/assets/og-cover.jpg">
+  <meta name="twitter:description" content="给六六的一份圣诞星光：拆开树上的六份祝福，收下最后一份星光。">
+  <meta name="twitter:image" content="https://ikun510324.github.io/liuliu-christmas/assets/og-cover.jpg?v=2">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/liuliu-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/liuliu-display.woff2" as="font" type="font/woff2" crossorigin>
@@ -1967,7 +1967,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="polish.css?v=17">
+  <link rel="stylesheet" href="polish.css?v=18">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -2023,7 +2023,7 @@
       <div class="hero-meta" aria-label="圣诞主题信息">
         <span><b>FOR</b> 六六</span>
         <span><b>DATE</b> 25 · 12 · 2026</span>
-        <span><b>WITH</b> LOVE &amp; LIGHT</span>
+        <span><b>FROM</b> 砹醌</span>
       </div>
       <div class="gift-progress">
         <span class="gift-progress-label">六份祝福</span>
@@ -2165,9 +2165,10 @@
       </div>
       <div class="letter-slot" id="final-message-slot" aria-hidden="true">
         <div class="final-message" id="final-message">
-          <p>亲爱的六六：</p>
-          <p>谢谢你把这一路的星光都收进心里。愿新的一年<span class="no-break">平安</span>、<span class="no-break">自由</span>，常有欢喜；愿你被爱照亮，也勇敢奔向<span class="no-break">自己</span>喜欢的生活。</p>
-          <p>圣诞快乐。愿每个冬天，都有人为你点亮灯火。</p>
+          <p>六六：</p>
+          <p>圣诞快乐。做了一棵会发光的树送给你，也捎上六个小祝福。愿你这个冬天过得暖和，想做的事都有好消息。</p>
+          <p>新一年也轻松一点，开心最重要。</p>
+          <p class="letter-signoff">—— 砹醌</p>
           <div class="letter-actions">
             <button type="button" id="letter-reread">再读一遍</button>
             <button type="button" id="letter-close">收起信件</button>
@@ -2241,14 +2242,14 @@
       let giftsReady = false;
       let giftReadyTimer = 0;
 
-      // 想再私人一点，可以把其中一两句换成只有你们知道的细节。
+      // 现在保持轻快、朋友式的祝福；等关系更近，再换成只有你们知道的细节。
       const giftMessages = [
-        { id: "gift-01", title: "所行皆坦途", message: "愿你走过的路都算数，拐弯处也有风景；偶尔迷路，抬头总有星光带你回家。" },
+        { id: "gift-01", title: "所行皆坦途", message: "愿你走过的路都算数，拐弯处也有风景；偶尔迷路，抬头总有星光作伴。" },
         { id: "gift-02", title: "好运常伴", message: "愿好运像藏在口袋里的糖，平常不声张，伸手时总在；也愿你认真生活的每一分，都被温柔记得。" },
-        { id: "gift-03", title: "如愿以偿", message: "愿你想见的人正好有空，想做的事刚好来得及；所有默默攒下的努力，都在某一天开花结果。" },
-        { id: "gift-04", title: "温柔且有力量", message: "愿你被世界温柔以待，也有自己的棱角与方向；不必万事完美，只要始终忠于自己。" },
-        { id: "gift-05", title: "健康快乐", message: "愿你睡得安稳、吃得香甜；疲惫时有人接过你的重量，开心时有人陪你把笑声拉长。" },
-        { id: "gift-06", title: "永远闪闪发光", message: "愿你不必借谁的光，也成为自己的星；哪怕在看不见的地方，也悄悄发亮，自有方向。" }
+        { id: "gift-03", title: "如愿以偿", message: "愿你想见的朋友正好有空，想做的事刚好来得及；所有默默攒下的努力，都在某一天开花结果。" },
+        { id: "gift-04", title: "温柔且有力量", message: "愿你被世界温柔以待，也有自己的节奏与方向；不必事事完美，只要始终忠于自己。" },
+        { id: "gift-05", title: "健康快乐", message: "愿你睡得安稳、吃得香甜；累的时候能好好休息，开心的时候有人一起分享。" },
+        { id: "gift-06", title: "永远闪闪发光", message: "愿你在自己的节奏里慢慢发光，不必着急，也常常开心；愿你的每一个好消息，都有人真心为你鼓掌。" }
       ];
       const giftOrdinals = ["一", "二", "三", "四", "五", "六"];
       function updateGiftButtonLabel(button, index) {

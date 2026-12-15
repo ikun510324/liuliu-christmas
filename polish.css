@@ -384,6 +384,14 @@
 .gift-dialog-progress { color: rgba(239, 240, 221, .72); font-size: 11px; }
 .envelope-hint { color: rgba(248, 243, 233, .8); font-size: 11px; }
 .final-message { color: rgba(248, 243, 233, .9); font-size: 14px; line-height: 2.02; }
+.final-message .letter-signoff {
+  margin: 16px 0 0;
+  color: #f4dca0;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-align: right;
+}
+.final-message.is-visible p:nth-child(4) { animation-delay: .38s; }
 .letter-actions button { font-size: 12px; }
 .finale-trigger { font-size: 11px; }
 
