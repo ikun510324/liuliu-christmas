@@ -2262,7 +2262,7 @@
         if (!giftHint) return;
         const total = giftMessages.length;
         const count = Math.min(openedGifts.size, total);
-        let text = "轻触树上的礼物，拆开六份祝福";
+        let text = "轻触树上的礼物，拖动树身看全六份";
         if (count >= total) {
           text = "六份祝福已收下 · 打开最后的信";
         } else if (!giftsReady) {
@@ -2417,13 +2417,16 @@
       const crystalDrops = [];
       const fireworkBursts = [];
       const constellationSparkles = [];
+      const RING_PHASE = Math.PI / 12;
       const gifts = [
-        { id: "gift-01", heightFraction: .20, angle: .38, radiusFactor: 1.06, w: 70, h: 48, color: "#3d776b", dark: "#153d38", ribbon: "#e7cc89", bow: "#faf1c8", delay: 2.95, tilt: -.045, phase: .2 },
-        { id: "gift-02", heightFraction: .35, angle: 2.15, radiusFactor: 1.09, w: 68, h: 46, color: "#8e2732", dark: "#4b0e18", ribbon: "#f0d287", bow: "#fff1bd", delay: 3.09, tilt: -.025, phase: 1.3 },
-        { id: "gift-03", heightFraction: .27, angle: 1.50, radiusFactor: 1.12, w: 86, h: 58, color: "#b98a42", dark: "#5f3a18", ribbon: "#fff0b5", bow: "#ffd676", delay: 3.23, tilt: .012, phase: 2.4 },
-        { id: "gift-04", heightFraction: .38, angle: .78, radiusFactor: 1.10, w: 66, h: 46, color: "#1f6257", dark: "#0b302a", ribbon: "#dcc482", bow: "#fff0c1", delay: 3.37, tilt: .035, phase: 3.1 },
-        { id: "gift-05", heightFraction: .57, angle: 2.62, radiusFactor: 1.12, w: 62, h: 42, color: "#8b2634", dark: "#47101a", ribbon: "#f1d188", bow: "#fff2c8", delay: 3.51, tilt: .06, phase: 4.2 },
-        { id: "gift-06", heightFraction: .60, angle: 1.05, radiusFactor: 1.14, w: 70, h: 48, color: "#295b68", dark: "#11333d", ribbon: "#e2ca8b", bow: "#fff1bf", delay: 3.65, tilt: -.04, phase: 5.3 }
+        // One evenly spaced ring around the tree (60° apart), with the gifts
+        // alternating between two heights so neighbours stay visually separate.
+        { id: "gift-01", heightFraction: .465, angle: RING_PHASE, radiusFactor: 1.10, w: 70, h: 48, color: "#3d776b", dark: "#153d38", ribbon: "#e7cc89", bow: "#faf1c8", delay: 2.95, tilt: -.045, phase: .2 },
+        { id: "gift-02", heightFraction: .305, angle: Math.PI + RING_PHASE, radiusFactor: 1.10, w: 68, h: 46, color: "#8e2732", dark: "#4b0e18", ribbon: "#f0d287", bow: "#fff1bd", delay: 3.09, tilt: -.025, phase: 1.3 },
+        { id: "gift-03", heightFraction: .465, angle: Math.PI * 2 / 3 + RING_PHASE, radiusFactor: 1.10, w: 86, h: 58, color: "#b98a42", dark: "#5f3a18", ribbon: "#fff0b5", bow: "#ffd676", delay: 3.23, tilt: .012, phase: 2.4 },
+        { id: "gift-04", heightFraction: .305, angle: Math.PI / 3 + RING_PHASE, radiusFactor: 1.10, w: 66, h: 46, color: "#1f6257", dark: "#0b302a", ribbon: "#dcc482", bow: "#fff0c1", delay: 3.37, tilt: .035, phase: 3.1 },
+        { id: "gift-05", heightFraction: .305, angle: Math.PI * 5 / 3 + RING_PHASE, radiusFactor: 1.10, w: 62, h: 42, color: "#8b2634", dark: "#47101a", ribbon: "#f1d188", bow: "#fff2c8", delay: 3.51, tilt: .06, phase: 4.2 },
+        { id: "gift-06", heightFraction: .465, angle: Math.PI * 4 / 3 + RING_PHASE, radiusFactor: 1.10, w: 70, h: 48, color: "#295b68", dark: "#11333d", ribbon: "#e2ca8b", bow: "#fff1bf", delay: 3.65, tilt: -.04, phase: 5.3 }
       ];
       let bursts = [];
 
@@ -3490,7 +3493,7 @@
         if (!dragging) return;
         const delta = (event.clientX - dragStartX) / dragWidth;
         if (Math.abs(event.clientX - dragStartX) > 3) dragMoved = true;
-        targetDragRotation = clamp(targetDragRotation + delta, -.74, .74);
+        targetDragRotation = clamp(targetDragRotation + delta * 1.8, -Math.PI, Math.PI);
         dragStartX = event.clientX;
         manualControlUntil = performance.now() + 1800;
         queueTreeFrame();
@@ -3534,6 +3537,7 @@
         giftsReady = true;
         giftButtons.forEach((button) => button.classList.add("is-ready"));
         updateGiftHint();
+        syncGiftHotspots();
       }
 
       function scheduleGiftReady() {
@@ -3654,6 +3658,8 @@
         gifts.forEach((gift, index) => {
           const layout = gift.layout;
           if (!layout) return;
+          const button = giftButtons[index];
+          if (!button || !button.classList.contains("is-ready")) return;
           const gx = (artOffsetX + layout.hitX * artScale) / artWidth;
           const gy = (artOffsetY + layout.hitY * artScale) / artHeight;
           const dx = (nx - gx) * artWidth;
