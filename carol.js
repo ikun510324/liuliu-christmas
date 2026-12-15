@@ -137,7 +137,9 @@
   function scheduleWarmPlayer() {
     if (mediaAudio || warmTimer || warmFetch || warmBlobUrl) return;
     const connection = navigator.connection;
-    if (connection && (connection.saveData || connection.effectiveType === "slow-2g" || connection.effectiveType === "2g")) return;
+    // 只在用户明确开启省流量时放弃后台预热；effectiveType 在刚开页时可能
+    // 短暂报成 2g/3g，不能据此跳过，否则网络稍慢时反而永远预热不上。
+    if (connection && connection.saveData) return;
     warmTimer = window.setTimeout(() => {
       warmTimer = 0;
       if (!mediaAudio) startWarmFetch();
