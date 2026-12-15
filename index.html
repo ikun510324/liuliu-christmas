@@ -2216,7 +2216,12 @@
         treeDpr: lowPerformance ? 1.2 : 1.5,
         skyDpr: lowPerformance ? 1 : 1.1,
         treeFrameMs: lowPerformance ? 40 : 30,
-        skyFrameMs: lowPerformance ? 42 : 33
+        skyFrameMs: lowPerformance ? 42 : 33,
+        magicTicks: lowPerformance ? 24 : 48,
+        ribbons: lowPerformance ? 2 : 3,
+        ribbonSamples: lowPerformance ? 26 : 40,
+        fireworkSparks: lowPerformance ? 20 : 34,
+        starDust: lowPerformance ? 26 : 56
       };
       const giftDialog = document.getElementById("gift-dialog");
       const giftDialogTitle = document.getElementById("gift-dialog-title");
@@ -2329,6 +2334,8 @@
 
       const random = mulberry32(20261225);
       const range = (min, max) => min + random() * (max - min);
+      const fxRandom = mulberry32(20261226);
+      const fxRange = (min, max) => min + fxRandom() * (max - min);
       const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
       const mix = (a, b, amount) => a + (b - a) * amount;
       const easeOut = value => 1 - Math.pow(1 - clamp(value), 3);
@@ -2542,19 +2549,23 @@
         });
       }
 
-      [
-        { x: 103, y: 267, delay: 4.08, color: "#f7d27e" },
-        { x: 657, y: 226, delay: 4.2, color: "#ff9d87" },
-        { x: 145, y: 505, delay: 4.36, color: "#c4f1d6" },
-        { x: 621, y: 493, delay: 4.48, color: "#f7d27e" }
-      ].forEach((burst, burstIndex) => {
+      const fireworkConfigs = [
+        { x: 103, y: 267, delay: 4.06, color: "#f7d27e" },
+        { x: 657, y: 226, delay: 4.16, color: "#ff9d87" },
+        { x: 145, y: 505, delay: 4.30, color: "#c4f1d6" },
+        { x: 621, y: 493, delay: 4.42, color: "#f7d27e" },
+        { x: 500, y: 330, delay: 4.26, color: "#bfeaff" },
+        { x: 250, y: 170, delay: 4.52, color: "#ffd98a" }
+      ];
+      fireworkConfigs.slice(0, lowPerformance ? 4 : fireworkConfigs.length).forEach((burst, burstIndex) => {
         const sparks = [];
-        for (let i = 0; i < 28; i++) {
+        for (let i = 0; i < quality.fireworkSparks; i++) {
           sparks.push({
-            angle: i / 28 * TAU + range(-.08, .08),
-            speed: range(.55, 1.25),
-            size: range(.7, 1.75),
-            offset: range(.9, 1.18)
+            angle: i / quality.fireworkSparks * TAU + fxRange(-.08, .08),
+            speed: fxRange(.52, 1.35),
+            size: fxRange(.65, 1.9),
+            offset: fxRange(.9, 1.18),
+            twinkle: fxRange(0, TAU)
           });
         }
         fireworkBursts.push({ ...burst, sparks, burstIndex });
@@ -2574,6 +2585,28 @@
           speed: range(.7, 1.7)
         });
       }
+
+      const starDustColors = ["#fff5cf", "#ffe19a", "#ffb49f", "#c9f2d8", "#c5e8ff"];
+      const starDust = [];
+      for (let i = 0; i < quality.starDust; i++) {
+        starDust.push({
+          angle: fxRange(0, TAU),
+          distance: fxRange(80, 290),
+          speed: fxRange(.35, 1.15),
+          delay: 4.18 + fxRange(0, .52),
+          life: fxRange(1.35, 2.0),
+          gravity: fxRange(18, 66),
+          size: fxRange(.65, 2.45),
+          twinkle: fxRange(0, TAU),
+          color: starDustColors[i % starDustColors.length]
+        });
+      }
+
+      const ribbonConfigs = [
+        { offset: .35, turns: 2.35, dir: 1, lift: 1.12, color: "255, 223, 151", width: 2.2, delay: 1.15, duration: 3.5 },
+        { offset: 2.55, turns: 2.05, dir: -1, lift: 1.16, color: "255, 174, 154", width: 1.8, delay: 1.4, duration: 3.25 },
+        { offset: 4.7, turns: 2.6, dir: 1, lift: 1.2, color: "175, 235, 211", width: 1.65, delay: 1.65, duration: 3.05 }
+      ];
 
       let artWidth = 0;
       let artHeight = 0;
@@ -2648,6 +2681,108 @@
         ctx.restore();
       }
 
+      function drawSummoningCircle(elapsed) {
+        const reveal = easeOut(clamp((elapsed - .06) / 1.2));
+        if (reveal <= 0) return;
+        const settle = 1 - .52 * easeInOut(clamp((elapsed - 5.2) / 1.8));
+        const ignite = Math.exp(-Math.pow((elapsed - 4.28) / .55, 2));
+        const intensity = reveal * settle * (.82 + ignite * .7);
+        if (intensity <= .01) return;
+
+        const spin = elapsed * .16;
+        const cx = ART.cx;
+        const cy = ART.base + 10;
+        const startFlash = Math.max(0, 1 - elapsed / .85);
+        const ringScale = .72 + .28 * reveal;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, .215);
+        ctx.globalCompositeOperation = "lighter";
+
+        const aura = ctx.createRadialGradient(0, 0, 14, 0, 0, 236);
+        aura.addColorStop(0, `rgba(255, 236, 168, ${(.1 + .14 * startFlash) * intensity})`);
+        aura.addColorStop(.45, `rgba(96, 169, 137, ${.07 * intensity})`);
+        aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, 236, 0, TAU);
+        ctx.fill();
+
+        [76, 120, 160, 200, 226].forEach((radius, index) => {
+          ctx.strokeStyle = index === 1 || index === 3
+            ? `rgba(164, 225, 194, ${(.2 - index * .02) * intensity})`
+            : `rgba(255, 228, 158, ${(.26 - index * .025) * intensity})`;
+          ctx.lineWidth = index === 4 ? 1.15 : .8;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * ringScale, 0, TAU);
+          ctx.stroke();
+        });
+
+        const arcs = [
+          { radius: 180, start: spin, span: 1.05, color: "255, 222, 152", width: 1.5 },
+          { radius: 148, start: -spin * 1.15 + 2.1, span: .82, color: "166, 228, 198", width: 1 },
+          { radius: 192, start: spin * .8 + 3.7, span: .62, color: "255, 186, 160", width: 1.1 },
+          { radius: 128, start: -spin * .9 + 5.2, span: 1.15, color: "255, 238, 196", width: .9 }
+        ];
+        arcs.forEach((arc) => {
+          ctx.strokeStyle = `rgba(${arc.color}, ${.28 * intensity})`;
+          ctx.lineWidth = arc.width;
+          ctx.beginPath();
+          ctx.arc(0, 0, arc.radius * ringScale, arc.start, arc.start + arc.span);
+          ctx.stroke();
+        });
+
+        const tickCount = quality.magicTicks;
+        const majorEvery = Math.max(4, Math.round(tickCount / 8));
+        for (let i = 0; i < tickCount; i++) {
+          const angle = i / tickCount * TAU + spin * .42;
+          const major = i % majorEvery === 0;
+          const inner = (major ? 202 : 210) * ringScale;
+          const outer = (major ? 226 : 219) * ringScale;
+          ctx.strokeStyle = major
+            ? `rgba(255, 232, 170, ${.46 * intensity})`
+            : `rgba(154, 214, 186, ${.2 * intensity})`;
+          ctx.lineWidth = major ? 1.35 : .8;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
+          ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
+          ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.rotate(-spin * .55);
+        ctx.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const angle = -Math.PI / 2 + i / 16 * TAU;
+          const radius = (i % 2 === 0 ? (i % 4 === 0 ? 146 : 94) : 26) * ringScale;
+          const x = Math.cos(angle) * radius;
+          const y = Math.sin(angle) * radius;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = `rgba(255, 233, 172, ${.075 * intensity})`;
+        ctx.strokeStyle = `rgba(255, 225, 154, ${.33 * intensity})`;
+        ctx.lineWidth = .9;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        for (let i = 0; i < 8; i++) {
+          const angle = i / 8 * TAU + spin * .2;
+          const radius = 162 * ringScale;
+          const twinkle = .55 + .45 * Math.sin(elapsed * 2.1 + i * 1.7);
+          ctx.fillStyle = i % 2
+            ? `rgba(188, 238, 214, ${.55 * intensity * twinkle})`
+            : `rgba(255, 236, 178, ${.62 * intensity * twinkle})`;
+          ctx.beginPath();
+          ctx.arc(Math.cos(angle) * radius, Math.sin(angle) * radius, 2.4, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
       function drawSeedAndSpine(elapsed) {
         if (elapsed < .15) return;
         const seed = easeOut(clamp((elapsed - .15) / .7));
@@ -2706,6 +2841,7 @@
           const progress = age / 1.8;
           const eased = easeOut(progress);
           const alpha = Math.sin(progress * Math.PI) * .88;
+          const spread = lowPerformance ? 78 : 108;
 
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
@@ -2713,19 +2849,20 @@
           ctx.shadowBlur = 9;
 
           firework.sparks.forEach((spark, index) => {
-            const distance = easeOut(progress) * 88 * spark.speed;
+            const distance = easeOut(progress) * spread * spark.speed;
             const gravity = progress * progress * 24 * spark.offset;
             const x = firework.x + Math.cos(spark.angle) * distance;
             const y = firework.y + Math.sin(spark.angle) * distance + gravity;
-            const sparkAlpha = alpha * (index % 3 === 0 ? .95 : .63);
+            const twinkle = .72 + .28 * Math.sin(elapsed * 3.3 + spark.twinkle);
+            const sparkAlpha = alpha * (index % 3 === 0 ? .95 : .63) * twinkle;
 
             ctx.globalAlpha = sparkAlpha;
             ctx.strokeStyle = index % 4 === 0 ? "#fff9dc" : firework.color;
-            ctx.lineWidth = .75;
+            ctx.lineWidth = .8;
             ctx.beginPath();
             ctx.moveTo(
-              firework.x + Math.cos(spark.angle) * distance * .86,
-              firework.y + Math.sin(spark.angle) * distance * .86
+              firework.x + Math.cos(spark.angle) * distance * .8,
+              firework.y + Math.sin(spark.angle) * distance * .8
             );
             ctx.lineTo(x, y);
             ctx.stroke();
@@ -2733,13 +2870,25 @@
             ctx.beginPath();
             ctx.arc(x, y, spark.size, 0, TAU);
             ctx.fill();
+
+            if (index % 7 === 0) {
+              const glint = 2.2 + spark.size * 1.1;
+              ctx.strokeStyle = index % 4 === 0 ? "#fff9dc" : firework.color;
+              ctx.lineWidth = .55;
+              ctx.beginPath();
+              ctx.moveTo(x - glint, y);
+              ctx.lineTo(x + glint, y);
+              ctx.moveTo(x, y - glint);
+              ctx.lineTo(x, y + glint);
+              ctx.stroke();
+            }
           });
 
           ctx.globalAlpha = alpha * .35;
           ctx.strokeStyle = firework.color;
           ctx.lineWidth = .65;
           ctx.beginPath();
-          ctx.arc(firework.x, firework.y, 24 + eased * 100, 0, TAU);
+          ctx.arc(firework.x, firework.y, 24 + eased * 112, 0, TAU);
           ctx.stroke();
           ctx.restore();
         });
@@ -2773,8 +2922,92 @@
         ctx.restore();
       }
 
+      function drawMagicRibbons(elapsed) {
+        if (reduceMotion) return;
+        const presence = easeOut(clamp((elapsed - .5) / .8))
+          * (1 - easeInOut(clamp((elapsed - 5.4) / 1.6)));
+        if (presence <= .008) return;
+
+        const count = Math.min(quality.ribbons, ribbonConfigs.length);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+
+        for (let ribbonIndex = 0; ribbonIndex < count; ribbonIndex++) {
+          const config = ribbonConfigs[ribbonIndex];
+          const progress = easeInOut(clamp((elapsed - config.delay - .5) / config.duration));
+          if (progress <= 0) continue;
+
+          const samples = quality.ribbonSamples;
+          const last = Math.max(2, Math.floor(progress * samples));
+          const points = [];
+          for (let i = 0; i <= last; i++) {
+            const t = i / samples;
+            const heightFraction = Math.pow(t, .94);
+            const angle = config.offset + config.dir * heightFraction * TAU * config.turns;
+            const point = project(heightFraction, angle, surfaceRadius(heightFraction, config.lift));
+            points.push({ ...point, t });
+          }
+
+          for (let pass = 0; pass < 2; pass++) {
+            for (let i = 1; i < points.length; i++) {
+              const previous = points[i - 1];
+              const current = points[i];
+              const front = (current.depth + 1) / 2;
+              const taper = .35 + .65 * Math.sin(Math.min(1, current.t * 1.15) * Math.PI * .5);
+              const shimmer = .82 + .18 * Math.sin(elapsed * 1.9 + current.t * 9 + ribbonIndex * 2.1);
+              const alpha = presence * taper * shimmer * (.11 + front * .24) * (pass === 0 ? .32 : 1);
+              ctx.strokeStyle = `rgba(${config.color}, ${alpha})`;
+              ctx.lineWidth = config.width * (pass === 0 ? 7.5 * (1 + front * .5) : (.62 + front * .7));
+              ctx.beginPath();
+              ctx.moveTo(previous.x, previous.y);
+              ctx.lineTo(current.x, current.y);
+              ctx.stroke();
+            }
+          }
+
+          for (let i = 4; i < points.length; i += 5) {
+            const point = points[i];
+            const twinkle = .55 + .45 * Math.sin(elapsed * 2.6 + i * 1.7 + ribbonIndex);
+            const front = (point.depth + 1) / 2;
+            const radius = (0.9 + front * 1.6) * (.8 + twinkle * .5);
+            ctx.globalAlpha = presence * (.3 + front * .65) * twinkle;
+            ctx.fillStyle = i % 2 ? "#fff5cf" : `rgb(${config.color})`;
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, radius, 0, TAU);
+            ctx.fill();
+            if (radius > 1.6) {
+              ctx.strokeStyle = `rgba(${config.color}, .8)`;
+              ctx.lineWidth = .55;
+              ctx.beginPath();
+              ctx.moveTo(point.x - radius * 2.2, point.y);
+              ctx.lineTo(point.x + radius * 2.2, point.y);
+              ctx.moveTo(point.x, point.y - radius * 2.2);
+              ctx.lineTo(point.x, point.y + radius * 2.2);
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+          }
+
+          const tip = points[points.length - 1];
+          if (tip && progress < 1) {
+            const glow = ctx.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, 20);
+            glow.addColorStop(0, `rgba(${config.color}, ${.85 * presence})`);
+            glow.addColorStop(.35, `rgba(${config.color}, ${.28 * presence})`);
+            glow.addColorStop(1, `rgba(${config.color}, 0)`);
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(tip.x, tip.y, 20, 0, TAU);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+      }
+
       function drawTree(elapsed) {
         drawGround(elapsed);
+        drawSummoningCircle(elapsed);
         drawSeedAndSpine(elapsed);
         drawCelebrationWaves(elapsed);
 
@@ -2960,6 +3193,34 @@
 
               ctx.fillStyle = "#f2cf7b";
               ctx.fillRect(-1.3, -ornament.size - 2.5, 2.6, 2.6);
+
+              if (growth < .8) {
+                const flash = Math.sin(clamp(growth / .8) * Math.PI);
+                if (flash > .02) {
+                  ctx.save();
+                  ctx.globalCompositeOperation = "lighter";
+                  ctx.globalAlpha = flash * (.6 + front * .4);
+                  const radius = 8 + ornament.size * 1.35;
+                  const diagonal = radius * .58;
+                  ctx.strokeStyle = "rgba(255, 247, 207, .95)";
+                  ctx.lineWidth = .8;
+                  ctx.beginPath();
+                  ctx.moveTo(-radius, 0);
+                  ctx.lineTo(radius, 0);
+                  ctx.moveTo(0, -radius);
+                  ctx.lineTo(0, radius);
+                  ctx.moveTo(-diagonal, -diagonal);
+                  ctx.lineTo(diagonal, diagonal);
+                  ctx.moveTo(diagonal, -diagonal);
+                  ctx.lineTo(-diagonal, diagonal);
+                  ctx.stroke();
+                  ctx.fillStyle = "rgba(255, 252, 233, .95)";
+                  ctx.beginPath();
+                  ctx.arc(0, 0, 1.3, 0, TAU);
+                  ctx.fill();
+                  ctx.restore();
+                }
+              }
               ctx.restore();
             }
           });
@@ -3358,11 +3619,20 @@
           const burstProgress = clamp((elapsed - 4.19) / 1.05);
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
-          for (let i = 0; i < 30; i++) {
-            const angle = i / 30 * TAU + Math.sin(i * 3.1) * .3;
-            const distance = 35 + easeOut(burstProgress) * (55 + (i % 7) * 11);
-            const alpha = (1 - burstProgress) * (.32 + (i % 3) * .17);
-            ctx.fillStyle = `rgba(255, 240, 177, ${alpha})`;
+          const burstCount = lowPerformance ? 22 : 48;
+          for (let i = 0; i < burstCount; i++) {
+            const angle = i / burstCount * TAU + Math.sin(i * 3.1) * .3;
+            const distance = 35 + easeOut(burstProgress) * (60 + (i % 9) * 11);
+            const twinkle = .7 + .3 * Math.sin(elapsed * 3.2 + i);
+            const alpha = (1 - burstProgress) * (.28 + (i % 3) * .16) * twinkle;
+            const color = i % 4 === 0
+              ? "255, 252, 231"
+              : i % 4 === 1
+                ? "255, 230, 164"
+                : i % 4 === 2
+                  ? "255, 194, 160"
+                  : "190, 238, 216";
+            ctx.fillStyle = `rgba(${color}, ${alpha})`;
             ctx.beginPath();
             ctx.arc(
               cx + Math.cos(angle) * distance,
@@ -3372,9 +3642,158 @@
               TAU
             );
             ctx.fill();
+            if (i % 6 === 0) {
+              const sparkle = 4 + (i % 3) * 1.6;
+              ctx.strokeStyle = `rgba(${color}, ${alpha * .8})`;
+              ctx.lineWidth = .6;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(angle) * distance - sparkle, cy + Math.sin(angle) * distance);
+              ctx.lineTo(cx + Math.cos(angle) * distance + sparkle, cy + Math.sin(angle) * distance);
+              ctx.moveTo(cx + Math.cos(angle) * distance, cy + Math.sin(angle) * distance - sparkle);
+              ctx.lineTo(cx + Math.cos(angle) * distance, cy + Math.sin(angle) * distance + sparkle);
+              ctx.stroke();
+            }
           }
           ctx.restore();
         }
+      }
+
+      function drawStarBloom(elapsed) {
+        const t = elapsed - 4.14;
+        if (t < 0 || t > 2.6) return;
+        const cx = ART.cx;
+        const cy = ART.apex - 2;
+        const flash = Math.exp(-t * 4.3);
+        const widen = easeOut(clamp(t / 1.3));
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        if (flash > .006) {
+          const radius = 280 + widen * 150;
+          const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+          glow.addColorStop(0, `rgba(255, 252, 233, ${.58 * flash})`);
+          glow.addColorStop(.16, `rgba(255, 234, 171, ${.38 * flash})`);
+          glow.addColorStop(.5, `rgba(255, 204, 112, ${.12 * flash})`);
+          glow.addColorStop(1, "rgba(255, 204, 112, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, TAU);
+          ctx.fill();
+        }
+
+        for (let i = 0; i < 3; i++) {
+          const progress = clamp((t - i * .17) / 1.45);
+          if (progress <= 0 || progress >= 1) continue;
+          const radius = 30 + easeOut(progress) * 300;
+          ctx.strokeStyle = `rgba(255, 235, 174, ${(1 - progress) * (.44 - i * .08)})`;
+          ctx.lineWidth = 1.5 - i * .3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, TAU);
+          ctx.stroke();
+        }
+
+        const rayAlpha = Math.exp(-t * 2.9) * .6;
+        if (rayAlpha > .008) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(Math.sin(t * .8) * .07 - .18);
+          for (let i = 0; i < 8; i++) {
+            const angle = i / 8 * TAU + .35;
+            const length = (i % 2 === 0 ? 310 : 205)
+              + easeOut(clamp(t / .9)) * (i % 2 === 0 ? 90 : 45);
+            const gradient = ctx.createLinearGradient(
+              0, 0,
+              Math.cos(angle) * length,
+              Math.sin(angle) * length
+            );
+            gradient.addColorStop(0, `rgba(255, 250, 225, ${rayAlpha})`);
+            gradient.addColorStop(.38, `rgba(255, 228, 164, ${rayAlpha * .42})`);
+            gradient.addColorStop(1, "rgba(255, 228, 164, 0)");
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = i % 2 === 0 ? 2.2 : 1.1;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(angle) * 12, Math.sin(angle) * 12);
+            ctx.lineTo(Math.cos(angle) * length, Math.sin(angle) * length);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        const sweepProgress = clamp((elapsed - 4.18) / 1.5);
+        if (sweepProgress > 0 && sweepProgress < 1) {
+          const heightFraction = 1 - easeInOut(sweepProgress);
+          const radius = surfaceRadius(heightFraction, 1.16);
+          const y = ART.base - heightFraction * ART.height;
+          const alpha = Math.sin(sweepProgress * Math.PI) * .4;
+          const gradient = ctx.createLinearGradient(cx - radius, y, cx + radius, y);
+          gradient.addColorStop(0, "rgba(255, 224, 146, 0)");
+          gradient.addColorStop(.28, `rgba(255, 230, 160, ${alpha * .36})`);
+          gradient.addColorStop(.5, `rgba(255, 251, 226, ${alpha})`);
+          gradient.addColorStop(.72, `rgba(196, 243, 220, ${alpha * .42})`);
+          gradient.addColorStop(1, "rgba(255, 224, 146, 0)");
+          ctx.strokeStyle = gradient;
+          ctx.lineWidth = 1.4 + alpha * 4;
+          ctx.beginPath();
+          ctx.ellipse(cx, y, radius, radius * .13, 0, 0, TAU);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawStarDust(elapsed) {
+        const cx = ART.cx;
+        const cy = ART.apex - 4;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        starDust.forEach((dust) => {
+          const age = elapsed - dust.delay;
+          if (age <= 0 || age >= dust.life) return;
+          const progress = age / dust.life;
+          const eased = easeOut(progress);
+          const distance = eased * dust.distance * dust.speed;
+          const arcY = 26 * Math.sin(progress * Math.PI);
+          const x = cx + Math.cos(dust.angle) * distance;
+          const y = cy + Math.sin(dust.angle) * distance * .74 + dust.gravity * progress * progress + arcY;
+          const fade = Math.sin(progress * Math.PI);
+          const twinkle = .6 + .4 * Math.sin(elapsed * 3.2 + dust.twinkle);
+          const alpha = fade * twinkle;
+
+          const tailProgress = Math.max(0, progress - .11);
+          const tailDistance = easeOut(tailProgress) * dust.distance * dust.speed;
+          const tailX = cx + Math.cos(dust.angle) * tailDistance;
+          const tailY = cy + Math.sin(dust.angle) * tailDistance * .74
+            + dust.gravity * tailProgress * tailProgress
+            + 26 * Math.sin(tailProgress * Math.PI);
+
+          ctx.globalAlpha = alpha * .42;
+          ctx.strokeStyle = dust.color;
+          ctx.lineWidth = Math.max(.5, dust.size * .35);
+          ctx.beginPath();
+          ctx.moveTo(tailX, tailY);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = dust.color;
+          ctx.beginPath();
+          ctx.arc(x, y, dust.size * (1 - .35 * progress), 0, TAU);
+          ctx.fill();
+
+          if (dust.size > 1.75 && progress < .8) {
+            const radius = dust.size * (2.2 - progress);
+            ctx.strokeStyle = dust.color;
+            ctx.lineWidth = .6;
+            ctx.beginPath();
+            ctx.moveTo(x - radius, y);
+            ctx.lineTo(x + radius, y);
+            ctx.moveTo(x, y - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
       }
 
       function drawBursts(elapsed) {
@@ -3446,7 +3865,10 @@
           setArtTransform();
           drawFireworks(elapsed);
           drawTree(elapsed);
+          drawMagicRibbons(elapsed);
           drawStar(elapsed);
+          drawStarBloom(elapsed);
+          drawStarDust(elapsed);
           drawBursts(elapsed);
           updateReadout(elapsed);
           syncGiftHotspots();
