@@ -1971,7 +1971,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="polish.css?v=23">
+  <link rel="stylesheet" href="polish.css?v=24">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -4474,6 +4474,10 @@
         const root = document.documentElement;
         return root.classList.contains("modal-open") || root.classList.contains("gift-opening");
       }
+      // 低性能手机/微信正在放音乐时，适度让出主线程给音频解码与播放。
+      function musicLoadShedding() {
+        return lowPerformance && document.documentElement.classList.contains("music-playing");
+      }
       function queueTreeFrame() {
         if (treeFrameRequest || document.hidden || !treeInView || isOverlayMotionPaused()) return;
         treeFrameRequest = requestAnimationFrame(renderTree);
@@ -4485,7 +4489,7 @@
           lastTreeFrame = now;
           return;
         }
-        if (now - lastTreePaint >= quality.treeFrameMs) {
+        if (now - lastTreePaint >= quality.treeFrameMs * (musicLoadShedding() ? 1.55 : 1)) {
           lastTreePaint = now;
           const elapsed = reduceMotion ? 7 : (now - treeStart) / 1000;
           const delta = Math.min(Math.max((now - lastTreeFrame) / 1000, 0), .08);
@@ -4598,6 +4602,7 @@
         if (introComplete) return;
         introComplete = true;
         syncIntroControls();
+        document.dispatchEvent(new CustomEvent("christmas:intro-complete"));
       }
 
       function markGiftsReady() {
@@ -5273,7 +5278,7 @@
           lastSkyFrame = now;
           return;
         }
-        if (now - lastSkyPaint >= quality.skyFrameMs) {
+        if (now - lastSkyPaint >= quality.skyFrameMs * (musicLoadShedding() ? 1.7 : 1)) {
           lastSkyPaint = now;
           const delta = Math.min(now - lastSkyFrame, 40);
           lastSkyFrame = now;
@@ -5415,6 +5420,6 @@
     })();
   </script>
   <script src="experience.js?v=13"></script>
-  <script src="carol.js?v=19"></script>
+  <script src="carol.js?v=20"></script>
 </body>
 </html>

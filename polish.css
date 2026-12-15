@@ -1463,3 +1463,18 @@ html.gift-opening .pointer-light {
   .wechat-webview .final-message.is-visible p:nth-child(3) { animation-delay: .1s !important; }
   .wechat-webview .final-message.is-visible p:nth-child(4) { animation-delay: .28s !important; }
 }
+
+/* Music playback on low-power phones / WeChat: quiet the snow and ambient
+   loops while the music is on so the audio pipeline gets a calmer main thread. */
+@media (prefers-reduced-motion: no-preference) {
+  html.music-playing.low-performance .ambient,
+  html.music-playing.low-performance .ambient *,
+  html.music-playing.low-performance .ambient *::before,
+  html.music-playing.low-performance .ambient *::after,
+  html.music-playing.low-performance .snowfall,
+  html.music-playing.low-performance .snowfall *,
+  html.music-playing.low-performance .snowfall *::before,
+  html.music-playing.low-performance .snowfall *::after {
+    animation-play-state: paused !important;
+  }
+}
