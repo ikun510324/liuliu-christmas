@@ -421,21 +421,20 @@
 #gift-05 .gift-star { animation-delay: 3.4s; }
 #gift-06 .gift-star { animation-delay: 4.2s; }
 
-/* 首次引导：只指一份最靠前的未拆礼物，点开任意一份后立即收起。 */
+/* 首次引导：细金线弯箭头 + “点我”小签，沿用站内的金线与玻璃胶囊语言。 */
 .gift-arrow {
-  --gift-arrow-size: 60px;
+  --gift-arrow-size: 56px;
   position: absolute;
   left: 50%;
-  bottom: calc(100% - 8px);
+  bottom: calc(100% - 16px);
   width: var(--gift-arrow-size);
   height: var(--gift-arrow-size);
-  margin-left: calc(var(--gift-arrow-size) * -0.171875);
-  color: #fff5c8;
+  margin-left: calc(var(--gift-arrow-size) * -0.234375);
+  color: #f8e3a7;
   opacity: 0;
   pointer-events: none;
   transform: translateY(0) scale(1);
-  background: radial-gradient(circle at 46% 52%, rgba(255, 231, 158, .3) 0%, rgba(255, 231, 158, .08) 48%, transparent 72%);
-  filter: drop-shadow(0 1px 2px rgba(2, 10, 20, .95)) drop-shadow(0 0 3px rgba(2, 10, 20, .85)) drop-shadow(0 0 12px rgba(255, 235, 170, .95)) drop-shadow(0 0 26px rgba(243, 204, 125, .55));
+  filter: drop-shadow(0 0 8px rgba(255, 232, 164, .55)) drop-shadow(0 0 20px rgba(243, 204, 125, .24));
   transition: opacity .35s ease;
 }
 .gift-arrow svg {
@@ -444,16 +443,35 @@
   height: 100%;
   overflow: visible;
 }
+.gift-arrow-text {
+  position: absolute;
+  top: -21px;
+  right: -16px;
+  padding: 3px 7px;
+  color: #f7dfa2;
+  border: 1px solid rgba(243, 204, 125, .32);
+  border-radius: 999px;
+  background: rgba(7, 20, 38, .58);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .16);
+  backdrop-filter: blur(6px);
+  font-family: "Liuliu Serif", "STSong", "Songti SC", "Noto Serif SC", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: .16em;
+  white-space: nowrap;
+  text-shadow: 0 0 12px rgba(243, 204, 125, .35);
+}
 .gift-hotspot.is-guided .gift-arrow {
   opacity: 1;
   pointer-events: auto;
-  animation: giftArrowNudge 1.35s cubic-bezier(.45, 0, .35, 1) infinite;
+  animation: giftArrowNudge 1.5s ease-in-out infinite;
 }
 .gift-hotspot.is-opened .gift-arrow { display: none; }
 
 @keyframes giftArrowNudge {
-  0%, 100% { transform: translateY(0) scale(1); opacity: .82; }
-  50% { transform: translateY(10px) scale(1.05); opacity: 1; }
+  0%, 100% { transform: translateY(0) scale(1); opacity: .86; }
+  50% { transform: translateY(5px) scale(1.02); opacity: 1; }
 }
 
 @keyframes giftTwinkle {
@@ -563,7 +581,7 @@
   .gift-progress { margin-top: 10px; font-size: 12px; }
   .status-row { font-size: 11px; }
   .gift-star { font-size: 11px; }
-  .gift-arrow { --gift-arrow-size: 54px; }
+  .gift-arrow { --gift-arrow-size: 50px; }
   .gift-dialog-kicker { font-size: 10px; }
   .gift-dialog-message { font-size: 13px; line-height: 1.95; letter-spacing: .08em; }
   .gift-dialog-progress { font-size: 11px; }
