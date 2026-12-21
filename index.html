@@ -1971,7 +1971,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="polish.css?v=24">
+  <link rel="stylesheet" href="polish.css?v=26">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -4867,8 +4867,9 @@
         giftBurst.style.setProperty("--burst-b", colors[1] || colors[0] || "#f3cc7d");
         giftBurst.style.setProperty("--burst-c", colors[2] || colors[0] || "#fff5d6");
         giftBurst.classList.remove("is-active");
-        void giftBurst.offsetWidth;
-        giftBurst.classList.add("is-active");
+        window.requestAnimationFrame(() => {
+          if (giftBurst) giftBurst.classList.add("is-active");
+        });
         window.clearTimeout(giftBurstTimer);
         giftBurstTimer = window.setTimeout(() => {
           giftBurstTimer = 0;
@@ -4919,11 +4920,14 @@
           giftDialogIcon.classList.remove("is-popping");
         } else {
           giftDialogIcon.classList.remove("is-popping");
-          void giftDialogIcon.offsetWidth;
-          giftDialogIcon.classList.add("is-popping");
+          window.requestAnimationFrame(() => {
+            if (giftDialog.open) giftDialogIcon.classList.add("is-popping");
+          });
         }
         resetGiftInteractionState();
-        spawnGiftParticles(index);
+        window.requestAnimationFrame(() => {
+          if (giftDialog.open) spawnGiftParticles(index);
+        });
         const focusGiftTitle = () => {
           try {
             giftDialogTitle.focus({ preventScroll: true });
@@ -5419,7 +5423,7 @@
 
     })();
   </script>
-  <script src="experience.js?v=13"></script>
-  <script src="carol.js?v=20"></script>
+  <script src="experience.js?v=14"></script>
+  <script src="carol.js?v=21"></script>
 </body>
 </html>

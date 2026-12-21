@@ -170,7 +170,7 @@
       letterClosing = false;
       envelope.setAttribute("aria-expanded", "true");
       envelope.classList.add("is-open");
-      letterRevealTimer = window.setTimeout(revealLetter, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 480);
+      letterRevealTimer = window.setTimeout(revealLetter, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440);
       document.dispatchEvent(new CustomEvent("christmas:finale-open"));
     });
     if (letterReread) letterReread.addEventListener("click", () => {

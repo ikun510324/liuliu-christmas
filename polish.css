@@ -97,7 +97,7 @@
   box-shadow: 0 36px 100px rgba(0, 0, 0, .52), inset 0 0 60px rgba(216, 184, 120, .045);
 }
 .finale-card h2 { margin: 0 0 22px; color: #fff8e4; font-size: 24px; font-weight: 400; }
-.envelope-wrap { display: grid; min-height: 176px; place-items: center; perspective: 900px; }
+.envelope-wrap { display: grid; min-height: 176px; place-items: center; perspective: 1000px; }
 .envelope {
   position: relative;
   width: min(230px, 68vw);
@@ -112,22 +112,29 @@
   cursor: pointer;
   touch-action: manipulation;
   transform-style: preserve-3d;
-  transition: transform .7s cubic-bezier(.2, .72, .25, 1), box-shadow .7s ease;
+  transition: transform .62s cubic-bezier(.16, 1, .3, 1), box-shadow .62s ease;
+}
+.envelope:not(.is-open):hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .36), 0 0 22px rgba(243, 204, 125, .14), inset 0 0 26px rgba(216, 184, 120, .12);
+}
+.envelope:not(.is-open):active {
+  transform: translateY(1px) scale(.985);
 }
 .envelope::before,
 .envelope::after { position: absolute; inset: 0; content: ""; pointer-events: none; }
 .envelope::before { background: linear-gradient(32deg, transparent 49.5%, rgba(216, 184, 120, .55) 50%, transparent 50.7%), linear-gradient(-32deg, transparent 49.5%, rgba(216, 184, 120, .55) 50%, transparent 50.7%); }
-.envelope-letter { position: absolute; z-index: 1; left: 15%; bottom: 9%; width: 70%; height: 76%; border: 1px solid rgba(244, 224, 177, .72); background: linear-gradient(160deg, #f1e5c8, #d9c69f); box-shadow: 0 0 22px rgba(216, 184, 120, .24); opacity: 0; transform: translateY(18px) scale(.88); transform-origin: bottom center; transition: opacity .35s .1s ease, transform .82s .08s cubic-bezier(.2, .76, .25, 1); }
+.envelope-letter { position: absolute; z-index: 1; left: 15%; bottom: 9%; width: 70%; height: 76%; border: 1px solid rgba(244, 224, 177, .72); background: linear-gradient(160deg, #f1e5c8, #d9c69f); box-shadow: 0 0 22px rgba(216, 184, 120, .24); opacity: 0; transform: translateY(18px) scale(.88); transform-origin: bottom center; transition: opacity .35s .1s ease, transform .82s .08s cubic-bezier(.16, 1, .3, 1); }
 .envelope-letter::before { position: absolute; top: 21px; left: 50%; color: #95784a; content: "✦"; font-size: 14px; transform: translateX(-50%); }
 .envelope-letter::after { position: absolute; top: 48px; left: 25%; width: 50%; height: 1px; content: ""; background: rgba(149, 120, 74, .38); box-shadow: 0 9px 0 rgba(149, 120, 74, .24), 0 18px 0 rgba(149, 120, 74, .18); }
-.envelope-flap { position: absolute; z-index: 2; top: -1px; left: -1px; width: calc(100% + 2px); height: 66%; background: linear-gradient(145deg, #345477, #203d5e); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0%; backface-visibility: hidden; transition: transform .95s cubic-bezier(.2, .76, .25, 1); }
-.envelope-seal { position: absolute; z-index: 3; top: 43%; left: 50%; display: grid; width: 34px; height: 34px; place-items: center; color: #071426; border: 1px solid #fff0b8; border-radius: 50%; background: #d8b878; box-shadow: 0 0 15px rgba(216, 184, 120, .38); transform: translate(-50%, -50%); transition: opacity .3s ease, transform .48s cubic-bezier(.2, .8, .25, 1); }
+.envelope-flap { position: absolute; z-index: 2; top: -1px; left: -1px; width: calc(100% + 2px); height: 66%; background: linear-gradient(145deg, #345477, #203d5e); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0%; transform: rotateX(0deg); backface-visibility: visible; transition: transform .7s cubic-bezier(.32, .02, .22, 1), background .4s ease; }
+.envelope-seal { position: absolute; z-index: 3; top: 43%; left: 50%; display: grid; width: 34px; height: 34px; place-items: center; color: #071426; border: 1px solid #fff0b8; border-radius: 50%; background: #d8b878; box-shadow: 0 0 15px rgba(216, 184, 120, .38); transform: translate(-50%, -50%); transition: opacity .32s ease, transform .5s cubic-bezier(.34, 1.32, .56, 1); }
 .envelope-hint { position: absolute; right: 0; bottom: -31px; left: 0; color: rgba(248, 243, 233, .62); font-size: 10px; letter-spacing: .12em; transition: opacity .25s ease, transform .35s ease; }
-.envelope.is-open { transform: translateY(3px) scale(.99); box-shadow: 0 20px 42px rgba(0, 0, 0, .36), inset 0 0 32px rgba(216, 184, 120, .13); }
-.envelope.is-open .envelope-letter { opacity: 1; transform: translateY(-30px) scale(1); }
-.envelope.is-open .envelope-flap { transform: rotateX(168deg); }
-.envelope.is-open .envelope-seal { opacity: 0; transform: translate(-50%, -105%) scale(.58) rotate(14deg); }
-.envelope.is-open .envelope-hint { opacity: 0; transform: translateY(5px); }
+.envelope.is-open { transform: translateY(4px) scale(.99); box-shadow: 0 22px 46px rgba(0, 0, 0, .38), inset 0 0 34px rgba(216, 184, 120, .14); }
+.envelope.is-open .envelope-letter { z-index: 3; opacity: 1; transform: translateY(-40px) scale(1.02); }
+.envelope.is-open .envelope-flap { z-index: 0; transform: rotateX(174deg); background: linear-gradient(160deg, #1d3552, #122640); }
+.envelope.is-open .envelope-seal { opacity: 0; transform: translate(-50%, -115%) scale(.52) rotate(18deg); }
+.envelope.is-open .envelope-hint { opacity: 0; transform: translateY(6px); }
 .letter-slot { display: grid; grid-template-rows: 0fr; max-width: 370px; margin: 0 auto; opacity: 0; transition: grid-template-rows .8s cubic-bezier(.2, .75, .25, 1), opacity .45s ease; }
 .letter-slot.is-visible { grid-template-rows: 1fr; opacity: 1; }
 .final-message { min-height: 0; overflow: hidden; margin: 0 auto; padding-top: 0; color: rgba(248, 243, 233, .82); font-size: 13px; line-height: 2; letter-spacing: .08em; text-align: left; transform-origin: top center; transition: padding-top .7s ease; }
@@ -815,14 +822,22 @@ h1 .line:last-child > span { animation-delay: 5.35s; }
   will-change: transform, opacity;
 }
 .seventh-star[hidden] { display: none; }
-.seventh-star.is-unlocked { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.seventh-star.is-unlocked {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  animation: seventhStarIgnite 1.15s cubic-bezier(.18, .9, .24, 1) both;
+}
 .seventh-star-icon {
   display: grid;
   width: 32px;
   height: 32px;
   place-items: center;
   filter: drop-shadow(0 0 14px rgba(255, 220, 140, .85));
-  animation: seventhStarFloat 3.4s ease-in-out infinite;
+}
+.seventh-star.is-unlocked .seventh-star-icon {
+  animation:
+    seventhStarGlowPop .95s cubic-bezier(.16, 1, .3, 1) both,
+    seventhStarFloat 3.6s ease-in-out .95s infinite;
 }
 .seventh-star-icon svg { display: block; width: 100%; height: 100%; }
 .seventh-star::before {
@@ -834,7 +849,11 @@ h1 .line:last-child > span { animation-delay: 5.35s; }
   background: radial-gradient(circle, rgba(255, 232, 168, .16), transparent 68%);
   box-shadow: 0 0 22px rgba(243, 204, 125, .25);
   pointer-events: none;
-  animation: seventhStarHalo 2.8s ease-in-out infinite;
+}
+.seventh-star.is-unlocked::before {
+  animation:
+    seventhStarRipple 1.1s cubic-bezier(.16, .82, .25, 1) both,
+    seventhStarHalo 3s ease-in-out 1.1s infinite;
 }
 .seventh-star::after {
   position: absolute;
@@ -861,13 +880,29 @@ h1 .line:last-child > span { animation-delay: 5.35s; }
 .seventh-star:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
 .seventh-star:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 
+@keyframes seventhStarIgnite {
+  0% { opacity: 0; transform: translate(-50%, -36%) scale(.26) rotate(-24deg); }
+  38% { opacity: 1; transform: translate(-50%, -56%) scale(1.22) rotate(6deg); }
+  66% { opacity: 1; transform: translate(-50%, -48%) scale(.94) rotate(-2deg); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+}
+@keyframes seventhStarGlowPop {
+  0% { transform: scale(.7); filter: drop-shadow(0 0 6px rgba(255, 232, 170, .45)); }
+  42% { transform: scale(1.18); filter: drop-shadow(0 0 26px rgba(255, 236, 176, 1)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(255, 220, 140, .85)); }
+}
+@keyframes seventhStarRipple {
+  0% { opacity: .95; transform: scale(.38); box-shadow: 0 0 34px rgba(255, 228, 152, .85); }
+  65% { opacity: .45; transform: scale(1.65); box-shadow: 0 0 26px rgba(243, 204, 125, .4); }
+  100% { opacity: .35; transform: scale(.88); box-shadow: 0 0 22px rgba(243, 204, 125, .25); }
+}
 @keyframes seventhStarFloat {
-  0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
-  50% { transform: translateY(-6px) rotate(4deg) scale(1.06); }
+  0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+  50% { transform: translateY(-6px) rotate(3deg) scale(1.05); }
 }
 @keyframes seventhStarHalo {
   0%, 100% { opacity: .35; transform: scale(.88); }
-  50% { opacity: .9; transform: scale(1.12); }
+  50% { opacity: .88; transform: scale(1.12); }
 }
 
 .star-dialog {
@@ -1233,21 +1268,29 @@ html.modal-open body { overflow: hidden; overscroll-behavior: contain; }
 /* --------------------------------------------------------------------------
    Christmas V2.1: final letter — cream paper, lift shadow, staggered ink
    -------------------------------------------------------------------------- */
-.envelope-flap { transition: transform .72s cubic-bezier(.22, .78, .25, 1); }
-.envelope.is-open .envelope-flap { transform: rotateX(174deg); }
+.envelope-flap {
+  transition: transform .68s cubic-bezier(.32, .02, .22, 1), background .42s ease, z-index 0s .24s;
+}
+.envelope.is-open .envelope-flap {
+  z-index: 0;
+  transform: rotateX(174deg);
+  background: linear-gradient(160deg, #1d3552, #122640);
+  transition: transform .68s cubic-bezier(.32, .02, .22, 1), background .42s ease, z-index 0s .22s;
+}
 .envelope-letter {
   background: linear-gradient(160deg, #fffaf0, #eadcbc);
   border-color: rgba(244, 224, 177, .82);
   box-shadow: 0 3px 12px rgba(0, 0, 0, .16), 0 0 18px rgba(216, 184, 120, .16);
-  transition: opacity .28s .08s ease, transform .78s .12s cubic-bezier(.2, .76, .25, 1), box-shadow .55s ease;
+  transition: opacity .34s .16s ease, transform .72s .18s cubic-bezier(.16, 1, .3, 1), box-shadow .55s .18s ease, z-index 0s .22s;
 }
 .envelope.is-open .envelope-letter {
-  transform: translateY(-34px) scale(1.02);
-  box-shadow: 0 16px 30px rgba(0, 0, 0, .3), 0 0 26px rgba(243, 204, 125, .24);
+  z-index: 3;
+  transform: translateY(-42px) scale(1.03);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, .32), 0 0 28px rgba(243, 204, 125, .26);
 }
 
 .letter-slot {
-  transition: grid-template-rows .72s cubic-bezier(.2, .75, .25, 1), opacity .32s ease;
+  transition: grid-template-rows .68s cubic-bezier(.16, 1, .3, 1), opacity .36s ease;
 }
 .final-message {
   padding: 0 22px 18px;
@@ -1256,7 +1299,7 @@ html.modal-open body { overflow: hidden; overscroll-behavior: contain; }
   border-radius: 2px;
   background: linear-gradient(162deg, #fffaf0 0%, #f7efdc 58%, #efe3c8 100%);
   box-shadow: 0 4px 14px rgba(0, 0, 0, .14), inset 0 0 30px rgba(255, 255, 255, .28);
-  transition: padding-top .62s cubic-bezier(.2, .75, .25, 1), opacity .32s ease, transform .55s var(--ease), box-shadow .62s ease;
+  transition: padding-top .62s cubic-bezier(.16, 1, .3, 1), opacity .36s ease, transform .58s cubic-bezier(.16, 1, .3, 1), box-shadow .62s ease;
 }
 .letter-slot.is-visible .final-message {
   padding-top: 22px;
@@ -1329,17 +1372,22 @@ html.modal-open body { overflow: hidden; overscroll-behavior: contain; }
    XWeb / older WKWebView repaints a full-screen backdrop blur over the
    animated canvases very slowly. Drop only those expensive layers in WeChat.
    -------------------------------------------------------------------------- */
-.wechat-webview dialog::backdrop {
+.wechat-webview dialog::backdrop,
+.low-performance dialog::backdrop {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   animation: none !important;
 }
-.wechat-webview .gift-dialog::backdrop {
+.wechat-webview .gift-dialog::backdrop,
+.low-performance .gift-dialog::backdrop {
   background-color: rgba(2, 9, 12, .9) !important;
 }
 .wechat-webview .star-dialog::backdrop,
 .wechat-webview .finale-dialog::backdrop,
-.wechat-webview .reset-dialog::backdrop {
+.wechat-webview .reset-dialog::backdrop,
+.low-performance .star-dialog::backdrop,
+.low-performance .finale-dialog::backdrop,
+.low-performance .reset-dialog::backdrop {
   background-color: rgba(2, 8, 17, .92) !important;
 }
 .wechat-webview .skip-intro,

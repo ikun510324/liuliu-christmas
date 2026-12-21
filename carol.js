@@ -9,7 +9,8 @@
   // first audible note. Source:
   // https://commons.wikimedia.org/wiki/File:Anonimo_-_We_Wish_You_a_Merry_Christmas.ogg
   const recordingUrl = new URL("assets/music/we-wish-you-a-merry-christmas.mp3?v=3", document.baseURI).href;
-  const FADE_IN_MS = 620;
+  const FADE_IN_S = 0.62;
+  const FADE_OUT_S = 0.03;
   const PREFETCH_AFTER_INTRO_MS = 150;
   const button = currentButton.cloneNode(true);
   button.classList.remove("is-on");
@@ -18,16 +19,37 @@
   button.querySelector(".sound-label").textContent = "轻触播放";
   currentButton.replaceWith(button);
 
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+
+  // Web Audio state (primary engine: dedicated real-time audio thread, gapless loop,
+  // immune to DOM / canvas / dialog open frame spikes).
+  let audioCtx = null;
+  let gainNode = null;
+  let bufferSource = null;
+  let decodedBuffer = null;
+  let decodePromise = null;
+  let webAudioFailed = !AudioCtx;
+  let webAudioPlaying = false;
+  let startCtxTime = 0;
+  let pauseOffset = 0;
+  let stopTimer = 0;
+
+  // Fallback HTMLMediaElement state (used only if Web Audio is unavailable or fails).
   let mediaAudio = null;
-  let mode = "idle";
+  let warmArrayBuffer = null;
+  let warmBlobUrl = "";
+  let fallbackFadeFrame = 0;
+  let buffering = false;
+
+  // Shared state
+  let mode = "idle"; // "idle" | "loading" | "webaudio" | "media"
   let generation = 0;
   let playbackPending = false;
-  let volume = volumeControl ? Math.max(0, Math.min(1, Number(volumeControl.value) / 100)) : .6;
-  let fadeFrame = 0;
+  let volume = volumeControl ? Math.max(0, Math.min(1, Number(volumeControl.value) / 100)) : 0.6;
   let warmTimer = 0;
   let warmFetch = null;
-  let warmBlobUrl = "";
-  let buffering = false;
+  let fetchPromise = null;
 
   function updateVolumeLabel() {
     if (volumeValue) volumeValue.textContent = Math.round(volume * 100) + "%";
@@ -48,11 +70,6 @@
     }
   }
 
-  function cancelVolumeFade() {
-    if (fadeFrame) cancelAnimationFrame(fadeFrame);
-    fadeFrame = 0;
-  }
-
   function setMusicPlaying(active) {
     document.documentElement.classList.toggle("music-playing", active);
     if (!active) buffering = false;
@@ -64,6 +81,241 @@
       : "音乐正在播放 · 轻触按钮可暂停。";
   }
 
+  function cancelWarmTimer() {
+    if (warmTimer) window.clearTimeout(warmTimer);
+    warmTimer = 0;
+  }
+
+  function cancelFallbackFade() {
+    if (fallbackFadeFrame) cancelAnimationFrame(fallbackFadeFrame);
+    fallbackFadeFrame = 0;
+  }
+
+  function ensureAudioContext() {
+    if (webAudioFailed || !AudioCtx) return null;
+    if (!audioCtx) {
+      try {
+        audioCtx = new AudioCtx();
+      } catch {
+        webAudioFailed = true;
+        return null;
+      }
+    }
+    return audioCtx;
+  }
+
+  function unlockAudioContext(ctx) {
+    if (!ctx) return;
+    try {
+      if (ctx.state === "suspended") {
+        const res = ctx.resume();
+        if (res && typeof res.catch === "function") res.catch(() => {});
+      }
+      // Play a 1-sample silent buffer synchronously inside the user gesture
+      // to reliably unlock iOS Safari / WeChat WKWebView audio output.
+      const silent = ctx.createBuffer(1, 1, ctx.sampleRate || 44100);
+      const src = ctx.createBufferSource();
+      src.buffer = silent;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch {
+      // Ignore unlock errors; startPlayback will handle actual failures.
+    }
+  }
+
+  function decodeWithCompat(ctx, arrayBuffer) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const done = (fn, value) => {
+        if (settled) return;
+        settled = true;
+        fn(value);
+      };
+      try {
+        const copy = arrayBuffer.slice(0);
+        const maybePromise = ctx.decodeAudioData(
+          copy,
+          (buf) => done(resolve, buf),
+          (err) => done(reject, err || new Error("decodeAudioData failed"))
+        );
+        if (maybePromise && typeof maybePromise.then === "function") {
+          maybePromise.then((buf) => done(resolve, buf), (err) => done(reject, err));
+        }
+      } catch (err) {
+        done(reject, err);
+      }
+    });
+  }
+
+  function startBackgroundDecode(arrayBuffer) {
+    if (webAudioFailed || decodedBuffer || decodePromise || !arrayBuffer) return decodePromise;
+    // Prefer OfflineAudioContext so decoding never opens a hardware audio device
+    // or triggers autoplay console notices before the user taps play.
+    let decoder = null;
+    if (OfflineCtx) {
+      try {
+        decoder = new OfflineCtx(1, 1, 44100);
+      } catch {
+        decoder = null;
+      }
+    }
+    if (!decoder && audioCtx) decoder = audioCtx;
+    if (!decoder) return null;
+
+    decodePromise = decodeWithCompat(decoder, arrayBuffer)
+      .then((buf) => {
+        decodedBuffer = buf;
+        // Release the raw compressed buffer now that PCM is resident in memory.
+        warmArrayBuffer = null;
+        return buf;
+      })
+      .catch(() => {
+        webAudioFailed = true;
+        decodePromise = null;
+        return null;
+      });
+    return decodePromise;
+  }
+
+  // Silently fetch the whole MP3 into memory shortly after the intro finishes.
+  // No autoplay, no UI change, no hardware audio device opened until user tap.
+  function startWarmFetch() {
+    if (decodedBuffer || warmArrayBuffer || warmFetch || mediaAudio) return fetchPromise;
+    if (typeof fetch !== "function") {
+      prepareFallbackPlayer(false);
+      return null;
+    }
+    const job = { controller: typeof AbortController === "function" ? new AbortController() : null };
+    warmFetch = job;
+    fetchPromise = fetch(recordingUrl, {
+      cache: "force-cache",
+      signal: job.controller ? job.controller.signal : undefined
+    }).then((response) => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.arrayBuffer();
+    }).then((buf) => {
+      if (warmFetch !== job) return null;
+      warmFetch = null;
+      warmArrayBuffer = buf;
+      if (!webAudioFailed) {
+        startBackgroundDecode(buf);
+      }
+      return buf;
+    }).catch(() => {
+      if (warmFetch !== job) return null;
+      warmFetch = null;
+      fetchPromise = null;
+      if (webAudioFailed && !mediaAudio) prepareFallbackPlayer(false);
+      return null;
+    });
+    return fetchPromise;
+  }
+
+  function scheduleWarmPlayer() {
+    if (decodedBuffer || warmArrayBuffer || warmTimer || warmFetch || mediaAudio) return;
+    const connection = navigator.connection;
+    // Only skip background warm-up when the user explicitly enabled Save-Data.
+    if (connection && connection.saveData) return;
+    warmTimer = window.setTimeout(() => {
+      warmTimer = 0;
+      startWarmFetch();
+    }, PREFETCH_AFTER_INTRO_MS);
+  }
+
+  function warmOnIntent() {
+    cancelWarmTimer();
+    if (decodedBuffer) return;
+    if (warmArrayBuffer && !webAudioFailed && !decodePromise) {
+      startBackgroundDecode(warmArrayBuffer);
+      return;
+    }
+    if (!warmFetch && !warmArrayBuffer) startWarmFetch();
+  }
+
+  button.addEventListener("pointerenter", warmOnIntent, { passive: true });
+  button.addEventListener("focus", warmOnIntent);
+  document.addEventListener("christmas:intro-complete", scheduleWarmPlayer);
+  const skipControl = document.getElementById("skip-intro");
+  if (!skipControl || skipControl.hidden) scheduleWarmPlayer();
+
+  function stopBufferSource(immediate) {
+    if (stopTimer) {
+      window.clearTimeout(stopTimer);
+      stopTimer = 0;
+    }
+    if (!bufferSource) {
+      webAudioPlaying = false;
+      return;
+    }
+    const src = bufferSource;
+    const gn = gainNode;
+    const ctx = audioCtx;
+    bufferSource = null;
+    if (webAudioPlaying && decodedBuffer && ctx) {
+      const elapsed = Math.max(0, ctx.currentTime - startCtxTime);
+      pauseOffset = (pauseOffset + elapsed) % decodedBuffer.duration;
+    }
+    webAudioPlaying = false;
+
+    if (immediate || !gn || !ctx) {
+      try { src.stop(0); } catch {}
+      try { src.disconnect(); } catch {}
+      return;
+    }
+    try {
+      const now = ctx.currentTime;
+      gn.gain.cancelScheduledValues(now);
+      gn.gain.setValueAtTime(gn.gain.value, now);
+      gn.gain.linearRampToValueAtTime(0, now + FADE_OUT_S);
+      src.stop(now + FADE_OUT_S + 0.01);
+      stopTimer = window.setTimeout(() => {
+        stopTimer = 0;
+        try { src.disconnect(); } catch {}
+      }, Math.ceil((FADE_OUT_S + 0.04) * 1000));
+    } catch {
+      try { src.stop(0); } catch {}
+      try { src.disconnect(); } catch {}
+    }
+  }
+
+  function startWebAudioPlayback(ctx, buf, request) {
+    if (request !== generation || document.hidden) return false;
+    try {
+      stopBufferSource(true);
+      if (!gainNode) {
+        gainNode = ctx.createGain();
+        gainNode.connect(ctx.destination);
+      }
+      const now = ctx.currentTime;
+      gainNode.gain.cancelScheduledValues(now);
+      if (volume <= 0) {
+        gainNode.gain.setValueAtTime(0, now);
+      } else {
+        gainNode.gain.setValueAtTime(0.0001, now);
+        gainNode.gain.linearRampToValueAtTime(volume, now + FADE_IN_S);
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.connect(gainNode);
+      const offset = buf.duration > 0 ? (pauseOffset % buf.duration) : 0;
+      src.start(0, offset);
+
+      bufferSource = src;
+      startCtxTime = now;
+      webAudioPlaying = true;
+      mode = "webaudio";
+      setButtonState(true, "正在演奏", playbackDetail());
+      return true;
+    } catch {
+      webAudioFailed = true;
+      stopBufferSource(true);
+      return false;
+    }
+  }
+
+  // --- HTMLMediaElement fallback helpers ---
   function handleBuffering() {
     if (mode !== "media" || !mediaAudio || mediaAudio.paused) return;
     buffering = true;
@@ -76,7 +328,20 @@
     setButtonState(true, "正在演奏", playbackDetail());
   }
 
-  function createPlayer() {
+  function ensureBlobUrl() {
+    if (warmBlobUrl) return warmBlobUrl;
+    if (warmArrayBuffer && typeof Blob === "function" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+      try {
+        warmBlobUrl = URL.createObjectURL(new Blob([warmArrayBuffer], { type: "audio/mpeg" }));
+      } catch {
+        warmBlobUrl = "";
+      }
+    }
+    return warmBlobUrl;
+  }
+
+  function prepareFallbackPlayer(cancelWarm = true) {
+    if (cancelWarm) cancelWarmTimer();
     if (mediaAudio) return mediaAudio;
     mediaAudio = new Audio();
     mediaAudio.preload = "auto";
@@ -87,80 +352,12 @@
     mediaAudio.addEventListener("waiting", handleBuffering);
     mediaAudio.addEventListener("stalled", handleBuffering);
     mediaAudio.addEventListener("playing", handlePlayingResume);
-    mediaAudio.src = warmBlobUrl || recordingUrl;
+    mediaAudio.src = ensureBlobUrl() || recordingUrl;
     return mediaAudio;
   }
 
-  function cancelWarmTimer() {
-    if (warmTimer) window.clearTimeout(warmTimer);
-    warmTimer = 0;
-  }
-
-  function abortWarmFetch() {
-    if (!warmFetch) return;
-    const job = warmFetch;
-    warmFetch = null;
-    if (job.controller) {
-      try { job.controller.abort(); } catch {}
-    }
-  }
-
-  // 开场结束后悄悄把整首曲子下载进内存（不播放、不改按钮、不占首屏）。
-  // 用户轻触时直接读完整音频，不靠边播边下，网络小抖动也不会再卡。
-  function startWarmFetch() {
-    if (mediaAudio || warmFetch || warmBlobUrl) return;
-    if (typeof fetch !== "function" || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
-      preparePlayer(false);
-      return;
-    }
-    const job = { controller: typeof AbortController === "function" ? new AbortController() : null };
-    warmFetch = job;
-    fetch(recordingUrl, {
-      cache: "force-cache",
-      signal: job.controller ? job.controller.signal : undefined
-    }).then((response) => {
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      return response.blob();
-    }).then((blob) => {
-      if (warmFetch !== job) return;
-      warmFetch = null;
-      warmBlobUrl = URL.createObjectURL(blob);
-      if (!mediaAudio) createPlayer();
-    }).catch(() => {
-      if (warmFetch !== job) return;
-      warmFetch = null;
-      // 下载失败就退回普通预加载，之后仍可照常点播。
-      if (!mediaAudio) preparePlayer(false);
-    });
-  }
-
-  function scheduleWarmPlayer() {
-    if (mediaAudio || warmTimer || warmFetch || warmBlobUrl) return;
-    const connection = navigator.connection;
-    // 只在用户明确开启省流量时放弃后台预热；effectiveType 在刚开页时可能
-    // 短暂报成 2g/3g，不能据此跳过，否则网络稍慢时反而永远预热不上。
-    if (connection && connection.saveData) return;
-    warmTimer = window.setTimeout(() => {
-      warmTimer = 0;
-      if (!mediaAudio) startWarmFetch();
-    }, PREFETCH_AFTER_INTRO_MS);
-  }
-
-  // 悬停/键盘聚焦时立即准备：完整音频已下好就直接用它；正在下载就等它下完
-  // 自动建好播放器；还没开始预热时则照旧按意图直接预加载。
-  function preparePlayer(cancelWarm = true) {
-    if (cancelWarm) cancelWarmTimer();
-    if (mediaAudio || warmFetch) return;
-    createPlayer();
-  }
-  button.addEventListener("pointerenter", preparePlayer, { passive: true });
-  button.addEventListener("focus", preparePlayer);
-  document.addEventListener("christmas:intro-complete", scheduleWarmPlayer);
-  const skipControl = document.getElementById("skip-intro");
-  if (!skipControl || skipControl.hidden) scheduleWarmPlayer();
-
-  function startVolumeFade(player, request) {
-    cancelVolumeFade();
+  function startFallbackFade(player, request) {
+    cancelFallbackFade();
     if (request !== generation) return;
     const started = performance.now();
     if (volume <= 0) {
@@ -169,35 +366,24 @@
     }
     player.volume = 0;
     const step = (now) => {
-      fadeFrame = 0;
+      fallbackFadeFrame = 0;
       if (request !== generation) return;
-      const progress = Math.min(1, Math.max(0, (now - started) / FADE_IN_MS));
+      const progress = Math.min(1, Math.max(0, (now - started) / (FADE_IN_S * 1000)));
       const eased = 1 - Math.pow(1 - progress, 3);
       player.volume = Math.max(0, Math.min(1, volume * eased));
-      if (progress < 1) fadeFrame = requestAnimationFrame(step);
+      if (progress < 1) fallbackFadeFrame = requestAnimationFrame(step);
     };
-    fadeFrame = requestAnimationFrame(step);
+    fallbackFadeFrame = requestAnimationFrame(step);
   }
 
-  async function startMusic() {
-    if (mode !== "idle" || playbackPending || document.hidden) return;
-    playbackPending = true;
-    mode = "loading";
-    const request = ++generation;
-    cancelWarmTimer();
-    if (!mediaAudio && warmFetch) abortWarmFetch();
-    setMusicPlaying(true);
-    const player = createPlayer();
+  async function startFallbackMedia(request) {
+    const player = prepareFallbackPlayer(false);
     player.volume = 0;
-    document.documentElement.classList.remove("music-idle");
-    setButtonState(false, "正在加载", "正在加载轻量版圣诞音乐…");
-
     try {
-      // 在用户点击的同一调用栈里开始播放，严格遵守浏览器的自动播放限制。
       await player.play();
       if (document.hidden) {
         if (request === generation) {
-          cancelVolumeFade();
+          cancelFallbackFade();
           mode = "idle";
           setMusicPlaying(false);
           player.pause();
@@ -211,10 +397,10 @@
       }
       mode = "media";
       setButtonState(true, "正在演奏", playbackDetail());
-      startVolumeFade(player, request);
+      startFallbackFade(player, request);
     } catch (error) {
       if (request === generation) {
-        cancelVolumeFade();
+        cancelFallbackFade();
         mode = "idle";
         setMusicPlaying(false);
         let detail = "音乐暂时不可用，请检查网络或音量后轻触重试。";
@@ -227,8 +413,6 @@
         } else if (player.error) {
           detail = "音乐加载失败，请检查网络后轻触重试。";
         }
-        // 极少数旧 WebView 可能不支持从 blob 播放：自动换回普通直链，
-        // 下一次轻触会用已经加载好的直接音源重试，而不是一直卡在失败分支。
         const blobSourceFailed = Boolean(
           warmBlobUrl && player.currentSrc && player.currentSrc.startsWith("blob:") &&
           (player.error || (error && (error.name === "NotSupportedError" || error.name === "NotReadableError")))
@@ -241,6 +425,68 @@
         }
         setButtonState(false, "点击重试", detail);
       }
+    }
+  }
+
+  async function startMusic() {
+    if (mode !== "idle" || playbackPending || document.hidden) return;
+    playbackPending = true;
+    mode = "loading";
+    const request = ++generation;
+    cancelWarmTimer();
+    document.documentElement.classList.remove("music-idle");
+    setMusicPlaying(true);
+
+    try {
+      if (!webAudioFailed) {
+        // Synchronously create & unlock AudioContext inside the user tap gesture.
+        const ctx = ensureAudioContext();
+        if (ctx) unlockAudioContext(ctx);
+
+        // Fast path: full track is already decoded into PCM memory.
+        if (ctx && decodedBuffer) {
+          if (startWebAudioPlayback(ctx, decodedBuffer, request)) return;
+        } else if (ctx) {
+          setButtonState(false, "正在加载", "正在加载轻量版圣诞音乐…");
+          // If still downloading, await the in-flight warm fetch (or start it).
+          if (!warmArrayBuffer && !decodePromise) {
+            const p = fetchPromise || startWarmFetch();
+            if (p) await p;
+          }
+          if (request !== generation || document.hidden) {
+            if (request === generation && document.hidden) {
+              mode = "idle";
+              setMusicPlaying(false);
+              setButtonState(false, "切回页面后轻触继续", "音乐暂时停下了，切回页面后轻触即可继续。");
+            }
+            return;
+          }
+          let buf = decodedBuffer;
+          if (!buf && decodePromise) {
+            buf = await decodePromise;
+          } else if (!buf && warmArrayBuffer) {
+            buf = await startBackgroundDecode(warmArrayBuffer);
+          }
+          if (request !== generation || document.hidden) {
+            if (request === generation && document.hidden) {
+              mode = "idle";
+              setMusicPlaying(false);
+              setButtonState(false, "切回页面后轻触继续", "音乐暂时停下了，切回页面后轻触即可继续。");
+            }
+            return;
+          }
+          if (buf && startWebAudioPlayback(ctx, buf, request)) {
+            if (ctx.state === "suspended") {
+              try { await ctx.resume(); } catch {}
+            }
+            return;
+          }
+        }
+      }
+
+      // Fallback path: HTMLMediaElement
+      setButtonState(false, "正在加载", "正在加载轻量版圣诞音乐…");
+      await startFallbackMedia(request);
     } finally {
       if (request === generation) playbackPending = false;
     }
@@ -250,8 +496,9 @@
     generation++;
     mode = "idle";
     playbackPending = false;
-    cancelVolumeFade();
+    cancelFallbackFade();
     setMusicPlaying(false);
+    stopBufferSource(document.hidden);
     if (mediaAudio) mediaAudio.pause();
     setButtonState(false, label, detail || "音乐已暂停 · 轻触按钮可继续播放。");
   }
@@ -265,7 +512,13 @@
     volumeControl.addEventListener("input", () => {
       volume = Math.max(0, Math.min(1, Number(volumeControl.value) / 100));
       updateVolumeLabel();
-      if (mediaAudio && mode === "media" && !fadeFrame) mediaAudio.volume = volume;
+      if (mode === "webaudio" && gainNode && audioCtx) {
+        const now = audioCtx.currentTime;
+        gainNode.gain.cancelScheduledValues(now);
+        gainNode.gain.setTargetAtTime(volume, now, 0.015);
+      } else if (mediaAudio && mode === "media" && !fallbackFadeFrame) {
+        mediaAudio.volume = volume;
+      }
     });
     updateVolumeLabel();
   }
