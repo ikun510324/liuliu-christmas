@@ -3986,29 +3986,40 @@
         });
       }
 
-      // 树顶的星光 / 烟花贴着画布上沿时会被裁成一条生硬的直线。用贴合边界的
-      // 扁椭圆与逐光线限长，让光晕仍横向铺开，但完整落在画布内。
+      // 树顶的星光 / 烟花贴着画布上沿时，绝不能把圆压扁成扁椭圆，
+      // 而是保持正圆，并用垂直渐变让靠近画布顶部的弧段自然淡出到夜空。
       const FX_EDGE = 10;
       function fillEdgeSafeGlow(cx, cy, radius, stops) {
-        const rx = Math.max(1, Math.min(radius, cx - FX_EDGE, ART.w - cx - FX_EDGE));
-        const ry = Math.max(1, Math.min(radius, cy - FX_EDGE, ART.h - cy - FX_EDGE));
+        const roomTop = Math.max(1, cy - FX_EDGE);
+        const r = Math.max(1, Math.min(radius, cx - FX_EDGE, ART.w - cx - FX_EDGE, roomTop));
         ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(rx / radius, ry / radius);
-        const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+        const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
         stops.forEach(([offset, color]) => glow.addColorStop(offset, color));
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, TAU);
+        ctx.arc(cx, cy, r, 0, TAU);
         ctx.fill();
         ctx.restore();
       }
-      function strokeEdgeSafeRing(cx, cy, radius) {
-        const rx = Math.max(1, Math.min(radius, cx - FX_EDGE, ART.w - cx - FX_EDGE));
-        const ry = Math.max(1, Math.min(radius, cy - FX_EDGE, ART.h - cy - FX_EDGE));
+      function strokeEdgeSafeRing(cx, cy, radius, rgb = "255, 236, 178", alpha = 1, lineWidth = 1.2) {
+        if (radius <= 0 || alpha <= 0.002) return;
+        const topEdge = cy - radius;
+        ctx.save();
+        ctx.lineWidth = lineWidth;
+        if (topEdge < FX_EDGE) {
+          const fadeSpan = Math.min(radius * 0.9, 128);
+          const grad = ctx.createLinearGradient(0, FX_EDGE, 0, FX_EDGE + fadeSpan);
+          grad.addColorStop(0, `rgba(${rgb}, 0)`);
+          grad.addColorStop(0.45, `rgba(${rgb}, ${alpha * 0.52})`);
+          grad.addColorStop(1, `rgba(${rgb}, ${alpha})`);
+          ctx.strokeStyle = grad;
+        } else {
+          ctx.strokeStyle = `rgba(${rgb}, ${alpha})`;
+        }
         ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
+        ctx.arc(cx, cy, radius, 0, TAU);
         ctx.stroke();
+        ctx.restore();
       }
       function edgeSafeRayLength(cx, cy, angle, length, margin = FX_EDGE) {
         const dx = Math.cos(angle);
@@ -4161,10 +4172,8 @@
         for (let i = 0; i < 3; i++) {
           const progress = clamp((t - i * .17) / 1.45);
           if (progress <= 0 || progress >= 1) continue;
-          const radius = 30 + easeOut(progress) * 300;
-          ctx.strokeStyle = `rgba(255, 235, 174, ${(1 - progress) * (.44 - i * .08)})`;
-          ctx.lineWidth = 1.5 - i * .3;
-          strokeEdgeSafeRing(cx, cy, radius);
+          const radius = 26 + easeOut(progress) * 260;
+          strokeEdgeSafeRing(cx, cy, radius, "255, 235, 174", (1 - progress) * (.42 - i * .08), 1.5 - i * .3);
         }
 
         const rayAlpha = Math.exp(-t * 2.9) * .46;
@@ -4399,11 +4408,16 @@
             [1, "rgba(255, 206, 120, 0)"]
           ]);
           for (let i = 0; i < 2; i++) {
-            const ringProgress = clamp(spreadProgress - i * .2);
+            const ringProgress = clamp(spreadProgress - i * .22);
             if (ringProgress <= 0) continue;
-            ctx.strokeStyle = `rgba(255, 236, 178, ${(1 - ringProgress) * (.24 - i * .07)})`;
-            ctx.lineWidth = 1.05 - i * .3;
-            strokeEdgeSafeRing(starX, starY, 30 + easeOut(ringProgress) * (350 - i * 75));
+            strokeEdgeSafeRing(
+              starX,
+              starY,
+              24 + easeOut(ringProgress) * (290 - i * 68),
+              "255, 236, 178",
+              (1 - ringProgress) * (.32 - i * .08),
+              1.35 - i * .35
+            );
           }
           ctx.save();
           ctx.lineCap = "round";
