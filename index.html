@@ -1971,7 +1971,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="polish.css?v=26">
+  <link rel="stylesheet" href="polish.css?v=27">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -2170,6 +2170,7 @@
       <div class="envelope-wrap">
         <button class="envelope" id="final-envelope" type="button" aria-expanded="false" aria-controls="final-message-slot">
           <span class="envelope-letter" aria-hidden="true"></span>
+          <span class="envelope-pocket" aria-hidden="true"></span>
           <span class="envelope-flap" aria-hidden="true"></span>
           <span class="envelope-seal" aria-hidden="true">✦</span>
           <span class="envelope-hint">轻触，打开信笺</span>
@@ -4335,68 +4336,96 @@
           ctx.stroke();
         }
 
-        // 树顶星星连续闪三次；三次之间留出空拍，读者能数清是三次。
+        // 树顶星星连续温柔地呼吸亮起三次，并带渐隐星芒，避免硬边射线。
         let blink = 0;
-        [.24, .82, 1.4].forEach((center, index) => {
-          const step = (t - center) / .18;
+        [.26, .84, 1.4].forEach((center, index) => {
+          const step = (t - center) / .22;
           if (Math.abs(step) < 3) {
-            blink = Math.max(blink, Math.exp(-step * step * 1.9) * (index === 2 ? 1.06 : 1));
+            blink = Math.max(blink, Math.exp(-step * step * 1.6) * (index === 2 ? 1.1 : .95));
           }
         });
         blink = clamp(blink);
         if (blink > .01) {
           const starX = ART.cx;
           const starY = ART.apex - 2;
-          fillEdgeSafeGlow(starX, starY, 104 + blink * 86, [
-            [0, `rgba(255, 251, 229, ${blink * .6})`],
-            [.25, `rgba(255, 231, 160, ${blink * .3})`],
-            [1, "rgba(255, 231, 160, 0)"]
+          fillEdgeSafeGlow(starX, starY, 118 + blink * 102, [
+            [0, `rgba(255, 253, 236, ${blink * .66})`],
+            [.22, `rgba(255, 232, 166, ${blink * .34})`],
+            [.58, `rgba(255, 208, 120, ${blink * .1})`],
+            [1, "rgba(255, 208, 120, 0)"]
           ]);
-          const blinkRotation = Math.sin(t * .7) * .08;
-          ctx.strokeStyle = `rgba(255, 239, 184, ${blink * .76})`;
-          ctx.lineWidth = 1.25;
+          const blinkRotation = Math.sin(t * .62) * .08;
+          ctx.save();
+          ctx.lineCap = "round";
           for (let i = 0; i < 12; i++) {
+            const major = i % 3 === 0;
             const angle = i / 12 * TAU + .2 + blinkRotation;
-            const outer = edgeSafeRayLength(starX, starY, angle, 58 + blink * (i % 3 === 0 ? 145 : 88));
-            const inner = Math.min(24, outer * .45);
+            const outer = edgeSafeRayLength(starX, starY, angle, (major ? 68 : 42) + blink * (major ? 148 : 84));
+            const inner = Math.min(major ? 14 : 20, outer * .42);
             if (outer <= inner + .5) continue;
+            const rayGrad = ctx.createLinearGradient(
+              starX + Math.cos(angle) * inner,
+              starY + Math.sin(angle) * inner,
+              starX + Math.cos(angle) * outer,
+              starY + Math.sin(angle) * outer
+            );
+            const alpha = blink * (major ? .72 : .42);
+            rayGrad.addColorStop(0, `rgba(255, 251, 230, ${alpha})`);
+            rayGrad.addColorStop(.4, `rgba(255, 228, 158, ${alpha * .45})`);
+            rayGrad.addColorStop(1, "rgba(255, 228, 158, 0)");
+            ctx.strokeStyle = rayGrad;
+            ctx.lineWidth = major ? 1.85 : .95;
             ctx.beginPath();
             ctx.moveTo(starX + Math.cos(angle) * inner, starY + Math.sin(angle) * inner);
             ctx.lineTo(starX + Math.cos(angle) * outer, starY + Math.sin(angle) * outer);
             ctx.stroke();
           }
+          ctx.restore();
         }
 
-        // 星芒从树顶向外扩散，覆盖整棵树，随后第七颗星才缓慢出现。
+        // 星芒从树顶柔和扩散并带出渐隐长光线，覆盖整棵树后第七颗星亮起。
         const spreadTime = t - 1.02;
-        if (spreadTime > 0 && spreadTime < 1.6) {
-          const spreadProgress = clamp(spreadTime / 1.6);
+        if (spreadTime > 0 && spreadTime < 1.75) {
+          const spreadProgress = clamp(spreadTime / 1.75);
           const spreadEase = easeOut(spreadProgress);
           const spreadAlpha = Math.sin(spreadProgress * Math.PI);
           const starX = ART.cx;
           const starY = ART.apex - 2;
-          const spreadRadius = 120 + spreadEase * 270;
+          const spreadRadius = 132 + spreadEase * 285;
           fillEdgeSafeGlow(starX, starY, spreadRadius, [
-            [0, `rgba(255, 248, 216, ${spreadAlpha * .3})`],
-            [.32, `rgba(255, 223, 148, ${spreadAlpha * .14})`],
-            [1, "rgba(255, 223, 148, 0)"]
+            [0, `rgba(255, 250, 224, ${spreadAlpha * .34})`],
+            [.28, `rgba(255, 226, 152, ${spreadAlpha * .16})`],
+            [.65, `rgba(255, 206, 120, ${spreadAlpha * .05})`],
+            [1, "rgba(255, 206, 120, 0)"]
           ]);
           for (let i = 0; i < 2; i++) {
-            const ringProgress = clamp(spreadProgress - i * .18);
+            const ringProgress = clamp(spreadProgress - i * .2);
             if (ringProgress <= 0) continue;
-            ctx.strokeStyle = `rgba(255, 232, 166, ${(1 - ringProgress) * (.28 - i * .08)})`;
-            ctx.lineWidth = 1.1 - i * .3;
-            strokeEdgeSafeRing(starX, starY, 34 + easeOut(ringProgress) * (360 - i * 70));
+            ctx.strokeStyle = `rgba(255, 236, 178, ${(1 - ringProgress) * (.24 - i * .07)})`;
+            ctx.lineWidth = 1.05 - i * .3;
+            strokeEdgeSafeRing(starX, starY, 30 + easeOut(ringProgress) * (350 - i * 75));
           }
           ctx.save();
-          const spreadRotation = Math.sin(t * .45) * .06;
-          ctx.strokeStyle = `rgba(255, 239, 184, ${spreadAlpha * .42})`;
-          ctx.lineWidth = .8;
-          for (let i = 0; i < 12; i++) {
-            const angle = i / 12 * TAU + .2 + spreadRotation;
-            const outer = edgeSafeRayLength(starX, starY, angle, 70 + spreadEase * (i % 3 === 0 ? 260 : 170));
-            const inner = Math.min(38, outer * .45);
+          ctx.lineCap = "round";
+          const spreadRotation = Math.sin(t * .42) * .06;
+          for (let i = 0; i < 8; i++) {
+            const major = i % 2 === 0;
+            const angle = i / 8 * TAU + .32 + spreadRotation;
+            const outer = edgeSafeRayLength(starX, starY, angle, (major ? 78 : 52) + spreadEase * (major ? 250 : 165));
+            const inner = Math.min(26, outer * .42);
             if (outer <= inner + .5) continue;
+            const rayGrad = ctx.createLinearGradient(
+              starX + Math.cos(angle) * inner,
+              starY + Math.sin(angle) * inner,
+              starX + Math.cos(angle) * outer,
+              starY + Math.sin(angle) * outer
+            );
+            const alpha = spreadAlpha * (major ? .46 : .28);
+            rayGrad.addColorStop(0, `rgba(255, 249, 220, ${alpha})`);
+            rayGrad.addColorStop(.38, `rgba(255, 226, 152, ${alpha * .36})`);
+            rayGrad.addColorStop(1, "rgba(255, 226, 152, 0)");
+            ctx.strokeStyle = rayGrad;
+            ctx.lineWidth = major ? 1.4 : .85;
             ctx.beginPath();
             ctx.moveTo(starX + Math.cos(angle) * inner, starY + Math.sin(angle) * inner);
             ctx.lineTo(starX + Math.cos(angle) * outer, starY + Math.sin(angle) * outer);
