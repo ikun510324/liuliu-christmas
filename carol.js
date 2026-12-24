@@ -5,13 +5,13 @@
   const musicStatus = document.getElementById("music-status");
   if (!currentButton) return;
 
-  // 96 kbps MP3 of a public-domain Commons recording, trimmed to start on the
-  // first audible note. Source:
+  // 56 kbps 32 kHz joint-stereo MP3 of a public-domain Commons recording, trimmed
+  // to start on the first audible note (~612 KB for fast mobile/WeChat loading).
   // https://commons.wikimedia.org/wiki/File:Anonimo_-_We_Wish_You_a_Merry_Christmas.ogg
-  const recordingUrl = new URL("assets/music/we-wish-you-a-merry-christmas.mp3?v=3", document.baseURI).href;
+  const recordingUrl = new URL("assets/music/we-wish-you-a-merry-christmas.mp3?v=4", document.baseURI).href;
   const FADE_IN_S = 0.62;
   const FADE_OUT_S = 0.03;
-  const PREFETCH_AFTER_INTRO_MS = 150;
+  const PREFETCH_DELAY_MS = 120;
   const button = currentButton.cloneNode(true);
   button.classList.remove("is-on");
   button.setAttribute("aria-pressed", "false");
@@ -154,7 +154,7 @@
     let decoder = null;
     if (OfflineCtx) {
       try {
-        decoder = new OfflineCtx(1, 1, 44100);
+        decoder = new OfflineCtx(1, 1, 32000);
       } catch {
         decoder = null;
       }
@@ -219,7 +219,7 @@
     warmTimer = window.setTimeout(() => {
       warmTimer = 0;
       startWarmFetch();
-    }, PREFETCH_AFTER_INTRO_MS);
+    }, PREFETCH_DELAY_MS);
   }
 
   function warmOnIntent() {
@@ -234,9 +234,9 @@
 
   button.addEventListener("pointerenter", warmOnIntent, { passive: true });
   button.addEventListener("focus", warmOnIntent);
-  document.addEventListener("christmas:intro-complete", scheduleWarmPlayer);
-  const skipControl = document.getElementById("skip-intro");
-  if (!skipControl || skipControl.hidden) scheduleWarmPlayer();
+  // Start downloading silently right after the page scripts parse (instead of
+  // waiting ~5s for the intro animation), giving users a big head start.
+  scheduleWarmPlayer();
 
   function stopBufferSource(immediate) {
     if (stopTimer) {
